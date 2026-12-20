@@ -71,7 +71,7 @@ def render(content, post=None):
 <meta property="og:type" content="{kind}">
 <meta property="og:url" content="{BASE}{path}">
 <meta property="og:image" content="{BASE}{picture}">
-<link rel="icon" href="{prefix}assets/brand.png">
+<link rel="icon" href="{prefix}assets/brand.png?v=pn">
 <link rel="alternate" type="application/rss+xml" title="{BLOG}" href="{prefix}feed.xml">
 <script>try{{if(localStorage.getItem("reading-theme")==="dark")document.documentElement.dataset.theme="dark"}}catch{{}}</script>
 <link rel="stylesheet" href="{prefix}styles.css">
