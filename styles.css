@@ -785,6 +785,8 @@ h1, h2, h3 {
 }
 
 .mast {
+  display: grid;
+  align-items: center;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -804,7 +806,10 @@ h1, h2, h3 {
 }
 .mast p {
   color: var(--paper);
-  margin-bottom: 0;
+  max-width: 40ch;
+  margin: 18px 0 0;
+  font-size: clamp(1rem, 1.65vw, 1.32rem);
+  line-height: 1.42;
 }
 .cover-mark {
   width: 100%;
