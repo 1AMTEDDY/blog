@@ -1,5 +1,7 @@
 # Peterson Nwoko’s blog
 
+[Read the blog](https://blogs.petersonwoko.com/) · [RSS feed](https://blogs.petersonwoko.com/feed.xml)
+
 The static pages are ready to serve with GitHub Pages from main and / (root). The custom domain is blogs.petersonwoko.com. Set the blogs CNAME in DNS to 1amteddy.github.io.
 
 ## Publish an article
