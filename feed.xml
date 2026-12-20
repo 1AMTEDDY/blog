@@ -1,0 +1,121 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0">
+  <channel>
+    <title>Peterson Nwoko’s Blog</title>
+    <link>https://blogs.petersonwoko.com/</link>
+    <description>Field notes on cloud infrastructure, Kubernetes and DevOps by Peterson Nwoko, a platform engineer and CTO in Lagos.</description>
+    <language>en</language>
+    <item>
+      <title>From Wild West Infrastructure to a Structured Cloud Migration: How I Used AWS MGN and Azure Migrate</title>
+      <link>https://blogs.petersonwoko.com/cloud-migration/</link>
+      <guid>https://blogs.petersonwoko.com/cloud-migration/</guid>
+      <description>How I used AWS MGN and Azure Migrate to move a poorly documented environment, from mapping dependencies to testing the cutover.</description>
+      <category>Cloud</category>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Your Pods Are Green. Your App Might Still Be Down.</title>
+      <link>https://blogs.petersonwoko.com/green-pods/</link>
+      <guid>https://blogs.petersonwoko.com/green-pods/</guid>
+      <description>What moving workloads from GKE to DigitalOcean taught me about ingress, DNS and data.</description>
+      <category>Kubernetes</category>
+      <pubDate>Sat, 21 Nov 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>We Had CI/CD, but Deployments Still Took Days. Here's How I Automated Change Management.</title>
+      <link>https://blogs.petersonwoko.com/change-management/</link>
+      <guid>https://blogs.petersonwoko.com/change-management/</guid>
+      <description>Connecting ServiceNow to Azure DevOps brought a release process down from days to hours. The approvals stayed in place.</description>
+      <category>DevOps</category>
+      <pubDate>Sun, 15 Nov 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Beyond Green Cluster Health: What I Learned Designing Amazon OpenSearch for Production</title>
+      <link>https://blogs.petersonwoko.com/opensearch/</link>
+      <guid>https://blogs.petersonwoko.com/opensearch/</guid>
+      <description>What goes into running Amazon OpenSearch in production, from dedicated master nodes to VPC networking and storage.</description>
+      <category>Cloud</category>
+      <pubDate>Mon, 09 Nov 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>From Prompts to Autonomous Systems: My Talk at API Conference Lagos 2026</title>
+      <link>https://blogs.petersonwoko.com/api-conference-lagos/</link>
+      <guid>https://blogs.petersonwoko.com/api-conference-lagos/</guid>
+      <description>My Lagos keynote on building production-ready AI agents on Google Cloud, and why the model is the easy part.</description>
+      <category>AI</category>
+      <pubDate>Mon, 26 Oct 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Windows Server 2016 is going end of life: how I did in-place upgrades on EC2 with an agent</title>
+      <link>https://blogs.petersonwoko.com/windows-server-upgrades/</link>
+      <guid>https://blogs.petersonwoko.com/windows-server-upgrades/</guid>
+      <description>How an agent helped me check 10+ EC2 instances before and after upgrading them to Windows Server 2022.</description>
+      <category>AI</category>
+      <pubDate>Sat, 24 Oct 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Migrating Storage Gateways from Amazon Linux 2 to AL2023 After the EOL Deadline</title>
+      <link>https://blogs.petersonwoko.com/storage-gateways/</link>
+      <guid>https://blogs.petersonwoko.com/storage-gateways/</guid>
+      <description>How to identify affected AWS Storage Gateways and plan the switch from Amazon Linux 2 to AL2023.</description>
+      <category>Cloud</category>
+      <pubDate>Thu, 23 Jul 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Technology Debt is a Financial Liability (Not an Engineering Concept)</title>
+      <link>https://blogs.petersonwoko.com/technology-debt/</link>
+      <guid>https://blogs.petersonwoko.com/technology-debt/</guid>
+      <description>How technical debt shows up on a balance sheet through slower delivery, reliability issues and the cost of scaling.</description>
+      <category>Engineering</category>
+      <pubDate>Thu, 12 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Setting Up Prometheus Monitoring on AWS EKS (2026)</title>
+      <link>https://blogs.petersonwoko.com/prometheus-eks/</link>
+      <guid>https://blogs.petersonwoko.com/prometheus-eks/</guid>
+      <description>A walkthrough of the Helm setup I use to run Prometheus and Grafana on Amazon EKS.</description>
+      <category>Kubernetes</category>
+      <pubDate>Thu, 15 Jan 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>What I Wish I Knew When I Started DevOps 8 Years In, Looking Back</title>
+      <link>https://blogs.petersonwoko.com/starting-devops/</link>
+      <guid>https://blogs.petersonwoko.com/starting-devops/</guid>
+      <description>Eight years in, these are the lessons I wish someone had shared with me when I started.</description>
+      <category>DevOps</category>
+      <pubDate>Thu, 04 Dec 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>The Best Habit I Developed This Year for Productivity</title>
+      <link>https://blogs.petersonwoko.com/planning-tomorrow/</link>
+      <guid>https://blogs.petersonwoko.com/planning-tomorrow/</guid>
+      <description>How planning the night before changed the way I handle interruptions and make time for focused work.</description>
+      <category>Engineering</category>
+      <pubDate>Fri, 21 Nov 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>DevOps Is Not a Role: How to Build the Right Culture for Engineering Success</title>
+      <link>https://blogs.petersonwoko.com/devops-culture/</link>
+      <guid>https://blogs.petersonwoko.com/devops-culture/</guid>
+      <description>What changes when the whole team takes responsibility for getting code into production.</description>
+      <category>DevOps</category>
+      <pubDate>Thu, 20 Nov 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Setting up Prometheus on aks</title>
+      <link>https://blogs.petersonwoko.com/prometheus-aks/</link>
+      <guid>https://blogs.petersonwoko.com/prometheus-aks/</guid>
+      <description>Set up the Prometheus operator, create an instance and open the dashboard on Azure Kubernetes Service.</description>
+      <category>Kubernetes</category>
+      <pubDate>Mon, 26 Dec 2022 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Deploying an AKS Cluster using Terraform and Azure DevOps</title>
+      <link>https://blogs.petersonwoko.com/terraform-aks/</link>
+      <guid>https://blogs.petersonwoko.com/terraform-aks/</guid>
+      <description>Provision an AKS cluster using Terraform, an Azure storage backend and an Azure DevOps pipeline.</description>
+      <category>Kubernetes</category>
+      <pubDate>Thu, 22 Dec 2022 00:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

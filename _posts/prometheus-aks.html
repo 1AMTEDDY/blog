@@ -1,0 +1,60 @@
+{
+  "title": "Setting up Prometheus on aks",
+  "date": "2022-12-26",
+  "topic": "Kubernetes",
+  "description": "Set up the Prometheus operator, create an instance and open the dashboard on Azure Kubernetes Service.",
+  "links": {
+    "Medium": "https://medium.com/@petersonwoko/setting-up-prometheus-on-aks-252b8b25b617"
+  }
+}
+
+<p>Prometheus is an open-source monitoring and alerting system widely used for monitoring and storing metrics of various applications and infrastructure. In this article, we will look at how to set up Prometheus on an Azure Kubernetes Service (AKS) cluster.</p>
+<h2>Prerequisites:</h2>
+<ul><li>An AKS cluster with at least one worker node.</li><li>The kubectl command-line tool.</li><li>Access to the Azure CLI or the Azure portal.</li></ul>
+<h2>Step 1: Install the Prometheus operator</h2>
+<p>The first step is to install the Prometheus operator in your AKS cluster. The Prometheus operator is a Kubernetes application that manages the deployment and configuration of Prometheus instances in your cluster. To install the operator, run the following command:</p>
+<pre>kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/release-X.X/bundle.yaml</pre>
+<p>Replace X.X with the latest version of the Prometheus operator. You can check the latest version by visiting the Prometheus operator’s GitHub page (<a href="https://github.com/prometheus-operator/prometheus-operator">https://github.com/prometheus-operator/prometheus-operator</a>).</p>
+<h2>Step 2: Create a Prometheus instance</h2>
+<p>Next, we will create a Prometheus instance in our AKS cluster. To do this, we need to create a Prometheus resource in our cluster.</p>
+<p>Here is an example Prometheus resource that creates a Prometheus instance with a single replica:</p>
+<pre>apiVersion: monitoring.coreos.com/v1
+kind: Prometheus
+metadata:
+  name: prometheus
+spec:
+  replicas: 1
+  serviceAccountName: prometheus
+  ruleSelector:
+    matchLabels:
+      prometheus: k8s
+  resources:
+    limits:
+      memory: 400Mi
+  retention: 15d</pre>
+<p>To create the Prometheus instance, run the following command:</p>
+<pre>kubectl apply -f prometheus.yaml</pre>
+<p>Replace prometheus.yaml with the name of the file containing the Prometheus resource.</p>
+<h2>Step 3: Access the Prometheus dashboard</h2>
+<p>To access the Prometheus dashboard, we need to create a Service resource that exposes the Prometheus instance as a service. Here is an example Service resource that exposes the Prometheus instance as a NodePort service:</p>
+<pre>apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-service
+spec:
+  type: NodePort
+  selector:
+    app: prometheus
+  ports:
+  - protocol: TCP
+    port: 9090
+    targetPort: 9090</pre>
+<p>To create the service, run the following command:</p>
+<pre>kubectl apply -f prometheus-service.yaml</pre>
+<p>Replace prometheus-service.yaml with the name of the file containing the Service resource.</p>
+<p>To access the Prometheus dashboard, you need to find the node and port where the Prometheus service is running. To do this, run the following command:</p>
+<pre>kubectl get svc prometheus-service</pre>
+<p>The output will look something like this:</p>
+<pre>NAME                TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)          AGE
+prometheus-service  NodePort   10.0.0.1       &lt;none&gt;        9090:30000/</pre>
+<p>Happy monitoring!</p>

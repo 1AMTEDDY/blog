@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setting Up Prometheus Monitoring on AWS EKS (2026) | Peterson Nwoko</title>
+<meta name="description" content="A walkthrough of the Helm setup I use to run Prometheus and Grafana on Amazon EKS.">
+<link rel="canonical" href="https://blogs.petersonwoko.com/prometheus-eks/">
+<meta property="og:title" content="Setting Up Prometheus Monitoring on AWS EKS (2026) | Peterson Nwoko">
+<meta property="og:description" content="A walkthrough of the Helm setup I use to run Prometheus and Grafana on Amazon EKS.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://blogs.petersonwoko.com/prometheus-eks/">
+<meta property="og:image" content="https://blogs.petersonwoko.com/assets/kubernetes.svg">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Peterson Nwoko’s Blog" href="../feed.xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("reading-theme")||"auto"}catch{}</script>
+<link rel="stylesheet" href="../styles.css">
+<script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../assets/peterson.jpg" alt="" width="42" height="42">Peterson Nwoko</a>
+<nav aria-label="Main">
+<a href="../#articles">Articles</a>
+<a href="https://petersonwoko.com/">Portfolio <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<a class="rss" href="../feed.xml" aria-label="RSS feed" title="RSS feed"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg></a>
+<button id="theme" aria-label="Toggle dark mode" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
+</nav>
+</div></header>
+<main id="main" class="wrap">
+<article>
+<a class="back" href="../#articles"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 12H4m7-7-7 7 7 7"/></svg> All articles</a>
+<span class="meta"><b>Kubernetes</b><time datetime="2026-01-15">Jan 15, 2026</time><span>3 min read</span></span>
+<h1>Setting Up Prometheus Monitoring on AWS EKS (2026)</h1>
+<a class="author" href="https://petersonwoko.com/"><img src="../assets/peterson.jpg" alt="" width="35" height="35">Peterson Nwoko</a>
+<details><summary>In this article</summary><ul><li><a href="#s1-prerequisites">Prerequisites</a></li><li><a href="#s2-step-1-create-a-dedicated-monitoring-namespace">Step 1 — Create a Dedicated Monitoring Namespace</a></li><li><a href="#s3-step-2-add-required-helm-repositories">Step 2 — Add Required Helm Repositories</a></li><li><a href="#s4-step-3-deploy-prometheus-with-operator-via-helm">Step 3 — Deploy Prometheus (with Operator) via Helm</a></li><li><a href="#s5-step-4-verify-deployment-health">Step 4 — Verify Deployment Health</a></li><li><a href="#s6-step-5-accessing-the-prometheus-dashboard">Step 5 — Accessing the Prometheus Dashboard</a></li><li><a href="#s7-step-6-optional-expose-prometheus-externally">Step 6 — (Optional) Expose Prometheus Externally</a></li><li><a href="#s8-step-7-optional-access-grafana">Step 7 — (Optional) Access Grafana</a></li><li><a href="#s9-notes-best-practices">Notes &amp; Best Practices</a></li><li><a href="#s10-summary">Summary</a></li></ul></details>
+<div class="prose"><p>Prometheus is an open-source, Kubernetes-native monitoring and alerting system that scrapes, stores, and queries time-series metrics. On AWS, Prometheus can either be deployed inside an EKS cluster via Helm charts or integrated with Amazon Managed Service for Prometheus (AMP) for long-term, scalable storage and querying.</p>
+<p>This guide focuses on deploying Prometheus in your EKS cluster using the recommended kube-prometheus-stack Helm chart (which includes the Prometheus Operator, Alertmanager, node-exporters, kube-state-metrics, etc.).</p>
+<h2 id="s1-prerequisites">Prerequisites</h2>
+<p>Before beginning:</p>
+<ul><li>🛠️ Amazon EKS cluster is up and running (with at least one worker node).</li><li>🧰 kubectl installed and configured with access to your EKS cluster.</li><li>🪝 Helm (v3+) installed locally.</li><li>Optional but recommended: AWS CLI configured for your AWS account.</li></ul>
+<h2 id="s2-step-1-create-a-dedicated-monitoring-namespace">Step 1 — Create a Dedicated Monitoring Namespace</h2>
+<p>It’s best practice to isolate monitoring tools in their own namespace:</p>
+<pre>kubectl create namespace monitoring</pre>
+<h2 id="s3-step-2-add-required-helm-repositories">Step 2 — Add Required Helm Repositories</h2>
+<p>Add the official Prometheus and Grafana chart repositories so Helm knows where to fetch the charts from:</p>
+<pre>helm repo add prometheus-community https://prometheus-community.github.io/helm-charts</pre>
+<pre>helm repo add grafana https://grafana.github.io/helm-charts</pre>
+<pre>helm repo update</pre>
+<p>This registers the repositories for both Prometheus and Grafana charts.</p>
+<h2 id="s4-step-3-deploy-prometheus-with-operator-via-helm">Step 3 — Deploy Prometheus (with Operator) via Helm</h2>
+<p>The kube-prometheus-stack chart installs the Prometheus Operator and all related components:</p>
+<pre>helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+--namespace monitoring \
+--create-namespace</pre>
+<p>💡 This chart deploys:</p>
+<ul>
+<li>Prometheus (server)</li>
+<li>Alertmanager</li>
+<li>Node Exporters (for node-level metrics)</li>
+<li>Kube-State-Metrics (Kubernetes API metrics)</li>
+<li>Prometheus Operator</li>
+<li>Default scrape configurations and dashboards</li>
+</ul>
+<h2 id="s5-step-4-verify-deployment-health">Step 4 — Verify Deployment Health</h2>
+<p>Check that all monitoring-related Pods are running:</p>
+<pre>kubectl get pods -n monitoring</pre>
+<p>You should see several Pods for Prometheus, Grafana, Alertmanager, and exporters.</p>
+<h2 id="s6-step-5-accessing-the-prometheus-dashboard">Step 5 — Accessing the Prometheus Dashboard</h2>
+<p>Prometheus itself is exposed via a Kubernetes service. For local access, use port forwarding:</p>
+<pre>kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090</pre>
+<p>Then visit:</p>
+<p><code>http://localhost:9090</code></p>
+<p>You can now run queries using PromQL, explore targets, and view alerts.</p>
+<h2 id="s7-step-6-optional-expose-prometheus-externally">Step 6 — (Optional) Expose Prometheus Externally</h2>
+<p>For team access in a non-local environment, update the Service type to LoadBalancer:</p>
+<ol><li>Edit the Prometheus service:</li></ol>
+<pre>kubectl edit svc kube-prometheus-stack-prometheus -n monitoring</pre>
+<ol start="2"><li>Change type: ClusterIP → type: LoadBalancer.</li><li>Save and exit. Then fetch the external address:</li></ol>
+<pre>kubectl get svc -n monitoring</pre>
+<p>You will see a public IP or DNS from AWS ELB.</p>
+<h2 id="s8-step-7-optional-access-grafana">Step 7 — (Optional) Access Grafana</h2>
+<p>Grafana is deployed with the stack, so:</p>
+<pre>kubectl port-forward -n monitoring svc/kube-prometheus-stack-grafana 3000:80</pre>
+<p>Then open:</p>
+<p><code>http://localhost:3000</code></p>
+<p>Credentials are stored in a secret. To retrieve the admin password:</p>
+<pre>kubectl get secret -n monitoring kube-prometheus-stack-grafana -o jsonpath="{.data.admin-password}" | base64 --decode</pre>
+<h2 id="s9-notes-best-practices">Notes &amp; Best Practices</h2>
+<h3>Persistent Storage</h3>
+<p>In production, configure persistent volume claims for Prometheus (and Grafana) so that metrics and dashboards survive pod restarts. For example, when installing with Helm you can set:</p>
+<pre>--set prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage=10Gi</pre>
+<p>This allocates persistent storage for Prometheus data.</p>
+<h3>Amazon Managed Service Option</h3>
+<p>You can also leverage Amazon Managed Service for Prometheus (AMP) — a fully managed, scalable metrics backend integrated with AWS security and IAM. EKS can scrape metrics and remote-write them into AMP for long-term retention and cross-cluster analytics.</p>
+<h3>IAM &amp; Security</h3>
+<p>If you plan to integrate AMP or use service account IAM permissions, consider IAM Roles for Service Accounts (IRSA) for secure access without static credentials.</p>
+<h2 id="s10-summary">Summary</h2>
+<div class="table" tabindex="0" role="region" aria-label="Components"><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Prometheus Server</td><td>Collects &amp; stores metrics</td></tr><tr><td>Alertmanager</td><td>Handles alert rule notifications</td></tr><tr><td>Node Exporter</td><td>Node-level metrics</td></tr><tr><td>Kube-State-Metrics</td><td>Kubernetes API object metrics</td></tr><tr><td>Grafana</td><td>Visualization &amp; dashboards</td></tr></tbody></table></div>
+<p>With the above steps, you will have a robust monitoring stack deployed in AWS EKS using the best available tooling in 2026.</p>
+<p>Happy monitoring! 🔍📈</p>
+</div>
+<div class="copies"><p>Also published on</p><div class="links"><a href="https://medium.com/@petersonwoko/setting-up-prometheus-monitoring-on-aws-eks-2026-58139c7060d2">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a class="next" href="../starting-devops/"><span>Read next <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span><strong>What I Wish I Knew When I Started DevOps 8 Years In, Looking Back</strong></a>
+</article>
+</main>
+<footer><div class="wrap">
+<div><p>I also write on</p><div class="links"><a href="https://medium.com/@petersonwoko">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://dev.to/petersonwoko">DEV <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://builder.aws.com/community/@peterson">AWS Builder Center <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a href="../feed.xml"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg> RSS feed</a>
+<a href="#top">Back to top</a>
+</div></footer>
+</body></html>

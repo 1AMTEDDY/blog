@@ -1,0 +1,228 @@
+{
+  "title": "Beyond Green Cluster Health: What I Learned Designing Amazon OpenSearch for Production",
+  "date": "2026-11-09",
+  "topic": "Cloud",
+  "description": "What goes into running Amazon OpenSearch in production, from dedicated master nodes to VPC networking and storage.",
+  "links": {
+    "DEV": "https://dev.to/aws-builders/beyond-green-cluster-health-what-i-learned-designing-amazon-opensearch-for-production-243m",
+    "AWS Builder Center": "https://builder.aws.com/content/3Lrd2YAZiqUG9SF0vmAti9H6vcp/beyond-green-cluster-health-what-i-learned-designing-amazon-opensearch-for-production"
+  }
+}
+
+<p><em>Building a reliable OpenSearch environment with dedicated master nodes, VPC networking, Terraform, and operational monitoring.</em></p>
+<p>When you set up Amazon OpenSearch Service, it's easy to focus on one thing. Get the domain deployed and see a green cluster status.</p>
+<p>The infrastructure provisions fine. The endpoint comes up. The cluster says everything is healthy.</p>
+<p>That's a good start. But it doesn't tell you if the environment is ready for production.</p>
+<p>A green cluster can still have badly spread shards, too little storage headroom, expensive queries, or security settings that make future maintenance hard. I had to think through all of this while working on an Amazon OpenSearch deployment for a production environment.</p>
+<p>The job wasn't just to create another AWS resource. I needed an architecture that could carry production workloads and fit into an existing deployment process. It also had to stay manageable as the environment grew.</p>
+<p>In this article, I'll go through the architecture, the decisions behind it, the deployment points and the operational checks I think matter most.</p>
+<h2>1. Starting With the Architecture</h2>
+<p>The OpenSearch environment was built around this setup:</p>
+<div aria-label="Comparison table" class="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AWS Region</td>
+<td>us-east-1</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Amazon OpenSearch Service</td>
+</tr>
+<tr>
+<td>Data nodes</td>
+<td>6 × r6g.large.search</td>
+</tr>
+<tr>
+<td>Dedicated master nodes</td>
+<td>3 × r6g.large.search</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Amazon EBS gp3</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td>VPC-based deployment</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Encryption and controlled access</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Infrastructure as Code, integrated with Azure DevOps</td>
+</tr>
+</tbody>
+</table></div>
+<p>The six data nodes handle indexing, storage and search. The three dedicated master nodes do something else. They manage the cluster state and keep the cluster coordinated.</p>
+<p>This split matters. When data nodes are busy with queries or indexing, you don't want that work fighting with cluster management. Dedicated master nodes lower that risk.</p>
+<p>I also had to think about Availability Zone spread, storage capacity and network access. On top of that, I had to plan how the configuration would be maintained after the first deployment.</p>
+<p>Node count alone doesn't make a cluster highly available. Where the nodes sit, how shards are allocated and how the cluster recovers matter just as much.</p>
+<h2>2. Why I Used Dedicated Master Nodes</h2>
+<p>One of my first decisions was to keep cluster management apart from data processing.</p>
+<p>OpenSearch keeps track of its nodes, indexes, shards and routing. Whenever a node joins or leaves, or an index is created or changed, the cluster state has to be updated. If the cluster can't elect a master node, the service can be affected.</p>
+<p>For production, three dedicated master nodes give a good balance between resilience and cost. With three master-eligible nodes, a quorum of two is needed. So the cluster can lose one master node and still elect a leader, as long as the remaining nodes can talk to each other.</p>
+<p>There's one more thing. Dedicated master nodes don't handle normal search and indexing requests. They still need enough memory and CPU to manage the cluster state.</p>
+<p>A cluster with many indexes, mappings and shards can put real pressure on the master nodes, even when the data nodes look fine. Because of this, master node sizing shouldn't be based on the data node count alone.</p>
+<p>I would watch these closely:</p>
+<ul>
+<li>Master JVM memory pressure</li>
+<li>Master CPU utilisation</li>
+<li>Cluster state changes</li>
+<li>Total shard count</li>
+<li>Master reachability</li>
+</ul>
+<p>These signals tell you if the master nodes have enough capacity.</p>
+<h2>3. Availability Zones: A Deployment Detail That Matters</h2>
+<p>Availability Zone configuration needed attention during the planning.</p>
+<p>It's tempting to turn on zone awareness and assume AWS handles the rest. It doesn't. The subnet setup must support the number of Availability Zones you pick. If you configure a domain across two zones, the VPC needs suitable subnets in two separate zones.</p>
+<p>This gets tricky inside an existing enterprise VPC, where network policies may already limit which subnets you can use.</p>
+<p>For this deployment, I adjusted the configuration around a two-zone data-node layout. With six data nodes, that gives three data nodes per zone.</p>
+<p>However, spreading nodes across zones is one thing. Guaranteeing that every workload survives a zone failure is another. You also have to look at replica placement, the capacity that's left and how the cluster recovers after losing nodes.</p>
+<p>If I were designing this from scratch today, I would look at Multi-AZ with Standby, which AWS recommends for production workloads. It uses three Availability Zones and gives a more structured way to handle availability and recovery.</p>
+<p>The bigger lesson is simple. Availability should be a clear architectural decision. It shouldn't be a checkbox in the deployment config.</p>
+<h2>4. Storage Is More Than Choosing gp3</h2>
+<p>The data nodes use Amazon EBS gp3 volumes. I like to treat storage capacity and storage performance as two separate decisions.</p>
+<p>The amount of data you expect to store is only part of the sum. OpenSearch also needs room for replica shards, segment merges, indexing and recovery. If you size storage only around today's document volume, the cluster can hit trouble much sooner than expected.</p>
+<p>Here's an example. Say a workload has 1 TiB of primary index data and one replica for each primary shard. That's already about 2 TiB of shard data, before any overhead or operational headroom. The real storage need will be higher.</p>
+<p>I would work out storage around four questions:</p>
+<ol>
+<li>How much primary data will the cluster hold?</li>
+<li>How many replicas will be kept?</li>
+<li>How fast will the data grow?</li>
+<li>How much free space must stay available for normal operations and recovery?</li>
+</ol>
+<p>For gp3, I would also check the required IOPS and throughput against the expected indexing and search patterns. A big volume doesn't mean every storage-heavy operation will run well. The workload still has to be measured.</p>
+<p><strong>Why free storage matters</strong></p>
+<p>OpenSearch uses disk watermarks to manage shard allocation and protect the cluster when storage runs low. As free space drops, shard allocation can be restricted. At the more severe thresholds, indexes can become write-blocked.</p>
+<p>This is why I wouldn't wait for an application error before looking at storage pressure. I would monitor FreeStorageSpace, disk utilisation, shard distribution and indexing failures together. The goal is to spot capacity problems before users feel them.</p>
+<h2>5. Keeping OpenSearch Inside the VPC</h2>
+<p>Network isolation was part of the design here. The OpenSearch domain was set up for VPC access, with no public endpoint.</p>
+<p>That means clients need a proper network path to reach the domain. It also changes how you handle administration and troubleshooting. You can't assume an engineer can fire a request from a laptop and hit the endpoint. The request has to come from an authorised network location, such as an approved workload, a connected private network or a controlled admin environment.</p>
+<p>I would build the access model in three layers.</p>
+<p><strong>Network access:</strong> Security groups and routing decide which systems can connect to the domain.</p>
+<p><strong>IAM and domain access policies:</strong> These decide which AWS principals and requests are allowed.</p>
+<p><strong>Fine-grained access control:</strong> Where it's enabled, OpenSearch roles can limit access to certain indexes, documents and operations.</p>
+<p>Each layer solves a different problem. A security group that allows TCP 443 doesn't mean a caller should be able to delete indexes. And a valid IAM identity doesn't remove the need for the right network access.</p>
+<p>For production, I also treat encryption at rest, node-to-node encryption and HTTPS enforcement as the baseline.</p>
+<p>What matters is making access intentional and auditable. Relying on the endpoint not being public is not enough.</p>
+<h2>6. Integrating the Deployment With an Existing Azure DevOps Pipeline</h2>
+<p>Something interesting about this work was the deployment route. The AWS infrastructure went out through an existing Azure DevOps process.</p>
+<p>The pipeline already used a repository structure to pick the target environment and the right AWS deployment context. I didn't want to redesign the whole pipeline just to add one OpenSearch resource. That would widen the change and could affect other deployments that use the same workflow.</p>
+<p>So the aim was to make the new infrastructure fit the existing deployment conventions. I've learned to watch for this in enterprise environments. A technically correct change can still add risk if it needs wide changes to shared deployment automation.</p>
+<p>For this environment, I had to think about:</p>
+<ul>
+<li>Keeping the existing environment selection behaviour</li>
+<li>Using the correct AWS account and region</li>
+<li>Keeping production configuration separate from other environments</li>
+<li>Handling sensitive credentials through an approved secret store</li>
+<li>Keeping deployment and rollback procedures predictable</li>
+</ul>
+<p>The infrastructure definition and the pipeline have different jobs. The definition describes what should exist. The pipeline controls how changes are validated, approved and applied. Keeping them apart makes infrastructure changes easier to review, and you don't change deployment behaviour for unrelated services by accident.</p>
+<h2>7. Why a Green Cluster Isn't Enough</h2>
+<p>Once a domain is available, the next question is whether it's running properly. This is where monitoring comes in.</p>
+<p>OpenSearch exposes many CloudWatch metrics. I wouldn't treat them all as equally useful. For production, I would start with these:</p>
+<div aria-label="Comparison table" class="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>What I want to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ClusterStatus.red</td>
+<td>Are any primary shards unavailable?</td>
+</tr>
+<tr>
+<td>ClusterStatus.yellow</td>
+<td>Are replica shards unassigned?</td>
+</tr>
+<tr>
+<td>JVMMemoryPressure</td>
+<td>Is the data-node Java heap under pressure?</td>
+</tr>
+<tr>
+<td>MasterJVMMemoryPressure</td>
+<td>Are the cluster management nodes under pressure?</td>
+</tr>
+<tr>
+<td>FreeStorageSpace</td>
+<td>Is storage capacity getting tight?</td>
+</tr>
+<tr>
+<td>CPUUtilization</td>
+<td>Are data nodes under sustained CPU pressure?</td>
+</tr>
+<tr>
+<td>ThreadpoolSearchRejected</td>
+<td>Are search requests being rejected?</td>
+</tr>
+<tr>
+<td>ThreadpoolWriteRejected</td>
+<td>Are indexing requests being rejected?</td>
+</tr>
+<tr>
+<td>ClusterIndexWritesBlocked</td>
+<td>Has the cluster stopped accepting writes?</td>
+</tr>
+<tr>
+<td>AutomatedSnapshotFailure</td>
+<td>Are automated snapshots failing?</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each one tells a different part of the story. A cluster can report green while JVM memory pressure stays high. That doesn't mean the cluster is down. It could point to a capacity problem on the way.</p>
+<p>The same goes for storage. A cluster might have enough total space while one node has far less free space than the others. If you only look at the combined number, you'll miss that gap.</p>
+<p>I would also set up CloudWatch alarms with thresholds that fit the workload. Relying on dashboards that someone has to remember to check is a weak plan. A dashboard helps with investigation. An alarm is what tells you a problem is building. You need both.</p>
+<h2>8. Shard Allocation Can Become a Hidden Problem</h2>
+<p>Shard management is one area I would never ignore in OpenSearch.</p>
+<p>Every index has primary shards, and those shards can have replicas. Shards let you spread data and search work across nodes. But too many shards has a cost. Each shard uses resources, including heap memory and file handles. A large number of small shards adds cluster management overhead and can hurt performance.</p>
+<p>With six data nodes, I wouldn't automatically create six primary shards for every index. So how many is right? It depends on data volume, query patterns, expected growth and recovery needs. A small index may need far fewer shards. A larger one may gain from more spread. The decision should come from the workload, not from matching shard count to node count.</p>
+<p>Two useful diagnostic commands are:</p>
+<pre>GET /_cluster/health?pretty
+GET /_cat/shards?v</pre>
+<p>I would also check allocation and node-level stats:</p>
+<pre>GET /_cat/allocation?v
+GET /_nodes/stats/jvm,fs,indices</pre>
+<p>These help answer a few questions:</p>
+<ul>
+<li>Are shards spread reasonably across nodes?</li>
+<li>Are there unassigned or relocating shards?</li>
+<li>Is one node carrying a lot more data?</li>
+<li>Are JVM or storage limits affecting the cluster?</li>
+</ul>
+<p>A green cluster tells you primary and replica shards are assigned. That's all. It doesn't promise the spread is efficient, or that the cluster can handle the next workload spike.</p>
+<h2>9. Think About Recovery Before You Need It</h2>
+<p>One of the most important questions I ask when designing production infrastructure is this. What happens when part of the system becomes unavailable?</p>
+<p>For OpenSearch, that could mean losing a data node, an Availability Zone disruption, running out of disk space or an unhealthy index. A recovery plan has to cover more than restarting a service. I would want to know:</p>
+<ul>
+<li>Can the remaining nodes handle the workload after a failure?</li>
+<li>Are replica shards placed properly?</li>
+<li>How long could shard recovery take?</li>
+<li>Are snapshots available and recoverable?</li>
+<li>What happens if an infrastructure update fails?</li>
+<li>Can we restore the service without making the original problem worse?</li>
+</ul>
+<p>Amazon OpenSearch Service provides automated snapshots. Even so, I would check the retention and recovery options that apply. For workloads that need longer retention or more recovery flexibility, manual snapshots to a properly configured S3 repository may also be needed.</p>
+<p>Having a snapshot is not the same as having a tested recovery process. For a production system, restore steps should be written down and practised in a suitable non-production environment.</p>
+<h2>10. What I Would Improve in a Future Deployment</h2>
+<p>Looking back at this architecture, a few areas would get extra attention in a new build.</p>
+<p>First, look at three Availability Zones from day one. Two zones give you redundancy. But a three-zone Multi-AZ with Standby design may handle failures better for supported production workloads.</p>
+<p>Second, size storage from evidence. I would use real ingestion rates, index sizes, replica needs and retention policies to set capacity.</p>
+<p>Third, manage index lifecycles on purpose. Index State Management policies can automate rollover and retention where it makes sense. That lowers the risk of old indexes eating up storage forever.</p>
+<p>Fourth, make monitoring part of provisioning. CloudWatch alarms, log publishing and operational dashboards should ship with the infrastructure. They shouldn't be added after an incident.</p>
+<p>Finally, test failure scenarios. A production-ready design should have written expectations for node loss, recovery, capacity pressure and restoration. These exercises often show assumptions that you can't see in the infrastructure config.</p>
+<h2>Final Thoughts</h2>
+<p>Working on this OpenSearch architecture reinforced something I've seen across AWS infrastructure projects. Provisioning the service is usually the easy part. The harder work starts when you think about how the service behaves after deployment.</p>
+<p>For OpenSearch, that means understanding cluster management, node placement, shard allocation, storage headroom, access controls and recovery.</p>
+<p>The architecture I worked with used six data nodes, three dedicated master nodes, gp3 storage and VPC networking, all fitted into an existing enterprise deployment workflow. Those pieces gave the environment its foundation.</p>
+<p>But production readiness isn't set by how many resources you've provisioned. It comes down to how well you understand the workload, how you catch problems and how confidently you can recover when something breaks.</p>
+<p>A green cluster is a useful health signal. It isn't a production-readiness certificate.</p>
+<p>That's the point I'd want engineers to keep in mind when they design Amazon OpenSearch environments.</p>

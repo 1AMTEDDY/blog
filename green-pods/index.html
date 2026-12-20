@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Pods Are Green. Your App Might Still Be Down. | Peterson Nwoko</title>
+<meta name="description" content="What moving workloads from GKE to DigitalOcean taught me about ingress, DNS and data.">
+<link rel="canonical" href="https://blogs.petersonwoko.com/green-pods/">
+<meta property="og:title" content="Your Pods Are Green. Your App Might Still Be Down. | Peterson Nwoko">
+<meta property="og:description" content="What moving workloads from GKE to DigitalOcean taught me about ingress, DNS and data.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://blogs.petersonwoko.com/green-pods/">
+<meta property="og:image" content="https://blogs.petersonwoko.com/assets/kubernetes.svg">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Peterson Nwoko’s Blog" href="../feed.xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("reading-theme")||"auto"}catch{}</script>
+<link rel="stylesheet" href="../styles.css">
+<script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../assets/peterson.jpg" alt="" width="42" height="42">Peterson Nwoko</a>
+<nav aria-label="Main">
+<a href="../#articles">Articles</a>
+<a href="https://petersonwoko.com/">Portfolio <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<a class="rss" href="../feed.xml" aria-label="RSS feed" title="RSS feed"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg></a>
+<button id="theme" aria-label="Toggle dark mode" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
+</nav>
+</div></header>
+<main id="main" class="wrap">
+<article>
+<a class="back" href="../#articles"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 12H4m7-7-7 7 7 7"/></svg> All articles</a>
+<span class="meta"><b>Kubernetes</b><time datetime="2026-11-21">Nov 21, 2026</time><span>7 min read</span></span>
+<h1>Your Pods Are Green. Your App Might Still Be Down.</h1>
+<a class="author" href="https://petersonwoko.com/"><img src="../assets/peterson.jpg" alt="" width="35" height="35">Peterson Nwoko</a>
+<details><summary>In this article</summary><ul><li><a href="#s1-kubernetes-is-portable-your-cluster-isn-t">Kubernetes is portable. Your cluster isn't.</a></li><li><a href="#s2-build-the-new-cluster-in-code-and-check-it-s-ready">Build the new cluster in code, and check it's ready</a></li><li><a href="#s3-test-ingress-before-you-touch-dns">Test ingress before you touch DNS</a></li><li><a href="#s4-dns-is-slower-than-you-think">DNS is slower than you think</a></li><li><a href="#s5-stateless-is-easy-stateful-is-where-the-pain-lives">Stateless is easy. Stateful is where the pain lives.</a></li><li><a href="#s6-green-pods-are-not-a-finish-line">Green pods are not a finish line</a></li><li><a href="#s7-plan-the-rollback-before-the-cutover">Plan the rollback before the cutover</a></li><li><a href="#s8-what-i-d-do-again-and-what-i-d-change">What I'd do again, and what I'd change</a></li><li><a href="#s9-final-thoughts">Final thoughts</a></li></ul></details>
+<div class="prose"><p><em>What moving Kubernetes workloads from GKE to DigitalOcean taught me about ingress, DNS and data.</em></p>
+<p>Moving an app from one Kubernetes cluster to another sounds easy. Build the new cluster, deploy, switch DNS, switch off the old one.</p>
+<p>On paper, yes. In practice, that's where the trouble starts.</p>
+<p>I've worked with Kubernetes on AWS, Azure and Google Cloud. One migration moved workloads from Google Kubernetes Engine (GKE) to DigitalOcean Kubernetes (DOKS). The manifests were never the hard part. The hard part was making sure the new environment could carry the same workloads, networking and storage before any traffic moved.</p>
+<p>Here's why that matters. Every pod can report healthy while users still can't reach the app. A service can exist with no working ingress. A load balancer can be ready while DNS still points at the old cluster. And a database app can look fine right up until you find the storage never moved.</p>
+<p>None of that shows up when you run <code>kubectl apply</code> against a new cluster.</p>
+<h2 id="s1-kubernetes-is-portable-your-cluster-isn-t">Kubernetes is portable. Your cluster isn't.</h2>
+<p>The Kubernetes API is the same everywhere. What sits under it is not.</p>
+<p>GKE and DOKS both run Kubernetes, but their networking, storage, load balancing and identity are different. A deployment may point at a StorageClass that doesn't exist on the new side. An ingress may rely on cloud-specific load balancer annotations. A workload may use Google Workload Identity, which has no direct match in the destination.</p>
+<p>So before moving anything, I take stock of what the app depends on:</p>
+<pre># Workloads, networking and storage
+kubectl get deployments,statefulsets,daemonsets -A
+kubectl get svc,ingress -A
+kubectl get pvc,pv -A
+kubectl get hpa,pdb -A
+
+# Storage classes and Helm releases
+kubectl get storageclass
+helm list -A
+
+# Versions and APIs (deprecated APIs bite on newer clusters)
+kubectl version
+kubectl api-resources</pre>
+<p>Helm matters here because a chart can hide a lot. One release may create a Service, a ConfigMap, a ServiceAccount and several workloads together.</p>
+<p>One thing I won't do is export every resource and apply it to the new cluster. Those exports carry API-generated fields like UIDs and resource versions. I'd rather use the original Helm charts, Kustomize overlays or version-controlled manifests.</p>
+<p>I also list the rest: Secrets, NetworkPolicies, service accounts, external databases, queues, DNS records and TLS certificates. The goal isn't to copy the old cluster. It's to reproduce what the app needs.</p>
+<h2 id="s2-build-the-new-cluster-in-code-and-check-it-s-ready">Build the new cluster in code, and check it's ready</h2>
+<p>I provision the destination with Terraform. It's repeatable, and I can review changes before they run.</p>
+<pre>resource "digitalocean_kubernetes_cluster" "platform" {
+  name    = "platform-cluster"
+  region  = "nyc1"
+  version = var.kubernetes_version
+
+  node_pool {
+    name       = "application-pool"
+    size       = "s-4vcpu-8gb"
+    node_count = 3
+  }
+}</pre>
+<p>That's an illustrative config, not a production copy. Node size should come from what the workload really needs.</p>
+<p>But a cluster that provisions successfully isn't an app-ready cluster. Before deploying, I ask a few plain questions. Is there enough CPU and memory? Can pods pull their images? Do the StorageClasses exist? Is the ingress controller installed? Can the cluster reach its external dependencies?</p>
+<p>Helm helps too, with one catch. It makes a deployment repeatable. It doesn't make it portable. Values like ingress class, storage and external endpoints often differ between clouds.</p>
+<pre># values.yaml (simplified)
+replicaCount: 3
+image:
+  repository: registry.example.com/application
+  tag: "1.4.2"
+service:
+  type: ClusterIP
+  port: 8080
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: app.example.com
+      paths:
+        - path: /
+          pathType: Prefix</pre>
+<p>The image tag and port can stay. The ingress, storage and secrets often can't. So I keep a values file per cloud instead of editing the chart by hand:</p>
+<pre>helm/application/
+  Chart.yaml
+  templates/
+  values.yaml
+  values-gke.yaml
+  values-doks.yaml</pre>
+<p>Then I render the manifests and check them before installing anything:</p>
+<pre>helm template application ./helm/application -f values-doks.yaml
+
+# Compare against what's really deployed today
+helm get values application -n production -a</pre>
+<p>That last command often shows config that never made it into the repo.</p>
+<h2 id="s3-test-ingress-before-you-touch-dns">Test ingress before you touch DNS</h2>
+<p>This is the step I watch most closely.</p>
+<p>Ingress sits between the internet and your services. Get it wrong, and a perfect deployment is still unusable. Annotations that work on one controller can be ignored on another. Even two NGINX setups can behave differently if the versions differ.</p>
+<p>Before cutover, I check that the controller is ready, its Service has an external endpoint, TLS certificates are valid, and host and path routing work.</p>
+<pre>kubectl get ingress -A
+kubectl get svc -n ingress-nginx
+kubectl get endpointslice -A
+kubectl logs -n ingress-nginx \
+  -l app.kubernetes.io/component=controller --tail=200</pre>
+<p>Namespace and labels depend on how you installed the controller.</p>
+<p>My favourite trick is testing the new endpoint with the real hostname before any DNS change:</p>
+<pre>curl --resolve app.example.com:443:203.0.113.10 \
+  https://app.example.com/health</pre>
+<p>That IP is a documentation example. The <code>--resolve</code> flag makes curl connect to a specific address while still using the real hostname for TLS and routing. Many ingress rules depend on the hostname, so hitting the bare load balancer IP won't prove much.</p>
+<p>And don't stop at <code>/health</code>. A 200 there doesn't tell you that login, database queries or file uploads work. Test what users actually do.</p>
+<h2 id="s4-dns-is-slower-than-you-think">DNS is slower than you think</h2>
+<p>Once the new side is ready, DNS usually moves the traffic. But DNS changes aren't instant. Resolvers and clients cache records, and some hold on longer than they should.</p>
+<p>So I lower the TTL ahead of time, say to 60 seconds. That shortens the caching window, though it doesn't guarantee every client switches at once. Because of this, I never shut down the old cluster the moment DNS changes. It stays up while the new one proves itself.</p>
+<p>My sequence looks like this:</p>
+<ol>
+<li>Provision the destination cluster</li>
+<li>Deploy applications and validate internal services</li>
+<li>Validate ingress and TLS</li>
+<li>Run smoke tests</li>
+<li>Prepare data sync</li>
+<li>Update DNS</li>
+<li>Monitor both environments</li>
+<li>Confirm the destination is stable</li>
+<li>Only then, decommission the source cluster</li>
+</ol>
+<h2 id="s5-stateless-is-easy-stateful-is-where-the-pain-lives">Stateless is easy. Stateful is where the pain lives.</h2>
+<p>A stateless API can often run in both clusters at once, as long as both reach the same dependencies. A database-backed StatefulSet is a different story.</p>
+<p>A PVC in GKE doesn't turn into a usable PVC in DOKS. The data has to be migrated or replaced. Sometimes the database is external and stays put. Then the job is mostly network access and connection settings. If the data itself moves, you're looking at replication, backup and restore, or a write freeze. The right choice depends on your recovery point and recovery time targets.</p>
+<p>A backup-and-restore move may need a maintenance window. Replication can shorten the cutover, but it brings lag, consistency and promotion to worry about.</p>
+<p>I wouldn't promise zero downtime on a stateful migration until I'd worked out how the data stays consistent. Zero downtime is a goal you prove with testing and monitoring. Kubernetes doesn't hand it to you.</p>
+<h2 id="s6-green-pods-are-not-a-finish-line">Green pods are not a finish line</h2>
+<p>Pod health and app health are different things. A readiness probe can pass while a dependency is failing. A Service can have endpoints while the ingress is misconfigured.</p>
+<p>So I check in layers:</p>
+<pre># Nodes
+kubectl get nodes -o wide
+kubectl top nodes
+
+# Workloads
+kubectl get pods -A
+kubectl get deployments -A
+
+# Services and endpoints
+kubectl get svc -A
+kubectl get endpointslice -A</pre>
+<p>Then comes the layer that matters most, which is real user flows. That means login, API calls, database operations and background jobs. I also compare source and destination on request throughput, error rate, P95 latency, pod restarts, database connection errors and ingress errors.</p>
+<p>If the pods are green but errors are climbing, the migration isn't done.</p>
+<h2 id="s7-plan-the-rollback-before-the-cutover">Plan the rollback before the cutover</h2>
+<p>"Point DNS back" is not a rollback plan.</p>
+<p>Say users create records in the new environment after cutover. Point DNS back to the old one, and those records aren't there. Rollback has to cover data, and not only routing.</p>
+<p>So before the migration, I agree on the triggers and write them down:</p>
+<pre>Rollback if:
+- Critical application functionality fails
+- Error rate exceeds the agreed threshold
+- P95 latency exceeds the agreed limit
+- Data consistency checks fail
+- Required dependencies become unavailable</pre>
+<p>The thresholds should come from the app's normal behaviour and its service targets. I also decide who can call the rollback. During a production cutover, those decisions shouldn't be made on the fly.</p>
+<p>I'd automate the evidence. Terraform for the cluster, Helm or GitOps for the app, CI checks on the manifests, automated smoke tests and monitoring checks. For a high-risk migration, though, I'd keep the final cutover as an explicit human approval.</p>
+<h2 id="s8-what-i-d-do-again-and-what-i-d-change">What I'd do again, and what I'd change</h2>
+<ul>
+<li>
+<strong>Build the destination early.</strong> Find out about a missing StorageClass or a bad annotation weeks before the cutover, and not during it.</li>
+<li>
+<strong>Change one thing at a time.</strong> Same app version on both sides. New app version, new schema, new ingress and new cloud all at once makes troubleshooting a nightmare.</li>
+<li>
+<strong>Test with realistic traffic.</strong> Health checks catch the obvious. Real requests catch the rest.</li>
+<li>
+<strong>Budget for the overlap.</strong> Running both clusters for a while costs money, and it's worth it.</li>
+<li>
+<strong>Treat data as its own workstream.</strong> Don't bury it in a deployment checklist.</li>
+<li>
+<strong>Keep the old cluster alive</strong> until the new one is proven and the rollback window has passed.</li>
+</ul>
+<h2 id="s9-final-thoughts">Final thoughts</h2>
+<p>Kubernetes gives you a consistent way to deploy apps. It doesn't make every cloud the same. The API may be portable. Your networking, storage, identity and load balancing assumptions may not be.</p>
+<p>If the first time you test ingress is after the DNS change, you've left too much to chance. If you find out mid-cutover that your storage isn't portable, the plan wasn't finished.</p>
+<p>A good migration isn't about getting pods running somewhere else. It's about moving the service without losing the behaviour, reliability and data users already count on.</p>
+<p>That's the gap between a successful deployment and a successful migration.</p>
+</div>
+<div class="copies"><p>Also published on</p><div class="links"><a href="https://medium.com/@petersonwoko/your-pods-are-green-your-app-might-still-be-down-a066891e9453">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://dev.to/petersonwoko/your-pods-are-green-your-app-might-still-be-down-5mi">DEV <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a class="next" href="../change-management/"><span>Read next <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span><strong>We Had CI/CD, but Deployments Still Took Days. Here&#x27;s How I Automated Change Management.</strong></a>
+</article>
+</main>
+<footer><div class="wrap">
+<div><p>I also write on</p><div class="links"><a href="https://medium.com/@petersonwoko">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://dev.to/petersonwoko">DEV <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://builder.aws.com/community/@peterson">AWS Builder Center <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a href="../feed.xml"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg> RSS feed</a>
+<a href="#top">Back to top</a>
+</div></footer>
+</body></html>

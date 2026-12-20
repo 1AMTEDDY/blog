@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps Is Not a Role: How to Build the Right Culture for Engineering Success | Peterson Nwoko</title>
+<meta name="description" content="What changes when the whole team takes responsibility for getting code into production.">
+<link rel="canonical" href="https://blogs.petersonwoko.com/devops-culture/">
+<meta property="og:title" content="DevOps Is Not a Role: How to Build the Right Culture for Engineering Success | Peterson Nwoko">
+<meta property="og:description" content="What changes when the whole team takes responsibility for getting code into production.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://blogs.petersonwoko.com/devops-culture/">
+<meta property="og:image" content="https://blogs.petersonwoko.com/assets/devops.svg">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Peterson Nwoko’s Blog" href="../feed.xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("reading-theme")||"auto"}catch{}</script>
+<link rel="stylesheet" href="../styles.css">
+<script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../assets/peterson.jpg" alt="" width="42" height="42">Peterson Nwoko</a>
+<nav aria-label="Main">
+<a href="../#articles">Articles</a>
+<a href="https://petersonwoko.com/">Portfolio <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<a class="rss" href="../feed.xml" aria-label="RSS feed" title="RSS feed"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg></a>
+<button id="theme" aria-label="Toggle dark mode" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
+</nav>
+</div></header>
+<main id="main" class="wrap">
+<article>
+<a class="back" href="../#articles"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 12H4m7-7-7 7 7 7"/></svg> All articles</a>
+<span class="meta"><b>DevOps</b><time datetime="2025-11-20">Nov 20, 2025</time><span>3 min read</span></span>
+<h1>DevOps Is Not a Role: How to Build the Right Culture for Engineering Success</h1>
+<a class="author" href="https://petersonwoko.com/"><img src="../assets/peterson.jpg" alt="" width="35" height="35">Peterson Nwoko</a>
+<details><summary>In this article</summary><ul><li><a href="#s1-devops-isn-t-a-role-it-s-a-system-of-work">DevOps Isn’t a Role: It’s a System of Work</a></li><li><a href="#s2-where-the-misconception-comes-from">Where the Misconception Comes From</a></li><li><a href="#s3-what-devops-actually-looks-like-in-practice">What DevOps Actually Looks Like in Practice</a></li><li><a href="#s4-my-turning-point">My Turning Point</a></li><li><a href="#s5-why-the-misconception-matters">Why the Misconception Matters</a></li><li><a href="#s6-final-thoughts">Final Thoughts</a></li></ul></details>
+<div class="prose"><p>After nine years working across AWS, Azure, GCP, Oracle Cloud, and even in web3-native environments, I’ve noticed that one misconception about DevOps consistently shows up in conversations with engineers, managers, and founders alike. It doesn’t matter whether I’m in a regulated fintech, a scrappy startup, or a distributed blockchain ecosystem — the same misunderstanding keeps reappearing:</p>
+<p>People think DevOps is a role.</p>
+<p>A job title.</p>
+<p>A “person” you hire to fix everything.</p>
+<p>And that couldn’t be further from the truth.</p>
+<h2 id="s1-devops-isn-t-a-role-it-s-a-system-of-work">DevOps Isn’t a Role: It’s a System of Work</h2>
+<p>When DevOps is reduced to a job title, organizations expect a single engineer to magically handle infrastructure, deploy pipelines, security, observability, documentation, secrets, governance, reliability, cost optimization, and sometimes even backend development.</p>
+<p>When DevOps becomes a silo, everything slows down.</p>
+<p>The truth is simple: DevOps is a culture of shared responsibility supported by automation, collaboration, and continuous feedback loops. It’s a way of operating — not a seat on an org chart.</p>
+<p>When the culture is absent, the tooling doesn’t matter. I have seen companies buy the “best” CI/CD platforms, premium monitoring suites, enterprise cloud subscriptions, and still ship slowly because their engineers were disconnected from their deployment process.</p>
+<h2 id="s2-where-the-misconception-comes-from">Where the Misconception Comes From</h2>
+<p>The misunderstanding usually grows from two patterns:</p>
+<h3>1. Companies want velocity but underestimate the discipline required</h3>
+<p>Shipping faster sounds great, but it requires structured systems:</p>
+<ul>
+<li>versioned infrastructure</li>
+<li>reliable pipelines</li>
+<li>standardized environments</li>
+<li>strong observability fundamentals</li>
+<li>automated testing</li>
+<li>predictable change management</li>
+</ul>
+<p>Many teams skip these foundations and then wonder why they can’t scale.</p>
+<h3>2. Tooling is mistaken for DevOps</h3>
+<p>Learning Kubernetes, Terraform, GitHub Actions, ArgoCD, CloudFormation, or Vault is important — but tools alone do not create DevOps.</p>
+<p>Tools enable a DevOps culture. They don’t replace it.</p>
+<h2 id="s3-what-devops-actually-looks-like-in-practice">What DevOps Actually Looks Like in Practice</h2>
+<p>When DevOps is working correctly, here’s what it feels like from the inside:</p>
+<h3>1. Engineers ship changes without fear</h3>
+<p>Because pipelines, tests, rollbacks, and environment parity are all reliable.</p>
+<h3>2. Teams understand their system’s behaviour</h3>
+<p>Logs, metrics, and traces give visibility that removes the need for guesswork.</p>
+<h3>3. Security isn’t a last-minute add-on</h3>
+<p>It’s embedded into everything: infrastructure, secrets, identity, pipelines, policies.</p>
+<h3>4. Ownership shifts left</h3>
+<p>Developers do not just write code and “throw it” to operations.</p>
+<p>Instead, they participate actively in release design, troubleshooting, and performance.</p>
+<h3>5. Operations build platforms, not tickets</h3>
+<p>The Ops function becomes a platform team — creating tools, workflows, and guardrails so other teams can move independently without breaking things.</p>
+<h2 id="s4-my-turning-point">My Turning Point</h2>
+<p>Earlier in my career, I once joined a team that hired “a DevOps engineer” but didn’t want to change the way they worked. Everyone hoped I would be a single-person miracle. Pipelines were failing, Terraform was inconsistent, production deployments required manual SSH steps, and monitoring was practically non-existent.</p>
+<p>The turning point came when we stopped asking, “What can the DevOps engineer fix?” and started asking, “How do we want our engineering system to behave?”</p>
+<p>Once we aligned around consistent processes, shared ownership, and automation, speed picked up. Deployments became boring, and production issues were rare — not because of a single engineer, but because the team evolved.</p>
+<h2 id="s5-why-the-misconception-matters">Why the Misconception Matters</h2>
+<p>When DevOps is misunderstood as a role, organizations create bottlenecks, burn out engineers, and slow down releases. When it’s understood as a culture, supported by strong automation and platforms, teams become:</p>
+<ul>
+<li>faster</li>
+<li>safer</li>
+<li>more reliable</li>
+<li>more predictable</li>
+<li>and more innovative</li>
+</ul>
+<p>DevOps works best when everyone in the engineering lifecycle participates.</p>
+<h2 id="s6-final-thoughts">Final Thoughts</h2>
+<p>If I could give one piece of advice to any team starting their DevOps journey, it would be this:</p>
+<p>Don’t look for the “DevOps person.”</p>
+<p>Look for the DevOps behaviours.</p>
+<p>The people, tools, and processes will follow naturally once the culture is understood.</p>
+</div>
+<div class="copies"><p>Also published on</p><div class="links"><a href="https://medium.com/@petersonwoko/the-biggest-misconception-people-have-about-devops-and-what-it-really-means-in-practice-09448bbe5056">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a class="next" href="../prometheus-aks/"><span>Read next <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span><strong>Setting up Prometheus on aks</strong></a>
+</article>
+</main>
+<footer><div class="wrap">
+<div><p>I also write on</p><div class="links"><a href="https://medium.com/@petersonwoko">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://dev.to/petersonwoko">DEV <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://builder.aws.com/community/@peterson">AWS Builder Center <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a href="../feed.xml"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg> RSS feed</a>
+<a href="#top">Back to top</a>
+</div></footer>
+</body></html>

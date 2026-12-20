@@ -1,0 +1,24 @@
+{
+  "title": "From Prompts to Autonomous Systems: My Talk at API Conference Lagos 2026",
+  "date": "2026-10-26",
+  "topic": "AI",
+  "description": "My Lagos keynote on building production-ready AI agents on Google Cloud, and why the model is the easy part.",
+  "links": {
+    "Medium": "https://medium.com/@petersonwoko/from-prompts-to-autonomous-systems-my-talk-at-api-conference-lagos-2026-7a769172ebf6"
+  }
+}
+
+<figure><img alt="Peterson Nwoko speaking at API Conference Lagos" loading="lazy" src="../assets/photo-0.webp"/></figure>
+<p><em>A recap of my keynote on building production-ready AI agents, and why the model is the easy part.</em></p>
+<p>On July 25th, I gave a keynote at API Conference Lagos 2026. My talk was “From Prompts to Autonomous Systems: Architecting Production-Ready AI Agents on Google Cloud.”</p>
+<p>The slot was 20 minutes, so I cut the live demo and focused on the architecture. That is the part people can take home anyway.</p>
+<p>I started with a simple problem. A demo has no memory of being wrong. Plenty of agents look great on stage and then fall over in production. My aim was to show what closes that gap.</p>
+<figure><img alt="Presenting the limits of prompting on stage" loading="lazy" src="../assets/photo-1.webp"/></figure>
+<p>Next, I walked through a capability ladder. It goes from a plain prompt to retrieval, to tools, to workflows, to full agents. Each step adds power and risk. Most problems don’t need the top rung, so I’d say climb only as far as the problem forces you. Also, some steps should not be left to a model at all. Google’s own ADK describes its SequentialAgent as deterministic, which fits fixed steps well.</p>
+<figure><img alt="The capability ladder for AI systems" loading="lazy" src="../assets/photo-2.webp"/></figure>
+<p>Then came the control loop: plan, act, observe, reflect. Tools sit behind a clear contract, and idempotency keys make sure a retry doesn’t do the same thing twice. The model proposes. Your code disposes.</p>
+<p>Guardrails got the most time. Budget caps are enforced in code, because a prompt is only a request. Identity matters too. The blast radius of a bad plan is exactly the identity it runs as, so I covered short-lived credentials with Workload Identity Federation.</p>
+<p>The climax was the Enterprise Agent Runtime architecture. Without a demo, I was open about what was real and what was a reference stand-in. That honesty is what makes a diagram believable.</p>
+<figure><img alt="Retrieval architecture on Google Cloud" loading="lazy" src="../assets/photo-3.webp"/></figure>
+<p>Last, I covered how to measure an agent with four numbers: task success, steps per task, tool error rate, and cost per resolved task. If you can’t see those, you are guessing.</p>
+<p>It was great to meet people after the session and hear what they are building. Thank you to Api Conf Lagos for hosting, and to everyone who came to my session</p>

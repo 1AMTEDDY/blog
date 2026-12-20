@@ -1,0 +1,59 @@
+{
+  "title": "What I Wish I Knew When I Started DevOps 8 Years In, Looking Back",
+  "date": "2025-12-04",
+  "topic": "DevOps",
+  "description": "Eight years in, these are the lessons I wish someone had shared with me when I started.",
+  "links": {
+    "Medium": "https://medium.com/@petersonwoko/what-i-wish-i-knew-when-i-started-devops-8-years-in-looking-back-1a4ff99bc0aa"
+  }
+}
+
+<figure><img alt="What I wish I knew when I started DevOps" loading="lazy" src="../assets/photo-5.webp"/></figure>
+<p>I still remember my first day stepping into DevOps. Fresh out of secondary school (or self-learning, in my case), eager, somewhat overwhelmed and convinced that “cloud” was just a buzzword and infrastructure was a side-task for backend devs. Eight years later, with experience across AWS, Azure, GCP, Oracle Cloud, and even in web3 projects here’s a brutally honest list of lessons I wish someone had told me back then.</p>
+<h2>1. Infrastructure is code treat it like code from day one</h2>
+<p>Back when I started, I treated infrastructure as “static setup”: servers are created, resources configured, done. No version history. No peer review. Just clicking and hoping it works.</p>
+<p>If I had known the value of writing infrastructure as code (IaC) using version control, code review, and modular design I would have saved myself countless outages, configuration drift, and “works on my box” problems.</p>
+<p><strong><em>Lesson: Every cloud resource is code; manage it with the same discipline as application code.</em></strong></p>
+<h2>2. Automation over manual even small tasks</h2>
+<p>Manual scripts, SCP-ing files, manual patching I did them all. When deadlines loomed, “manual + quick” felt faster. But over time I realized that manual effort leads to inconsistency, human error, and technical debt.</p>
+<p>If I had automated routine tasks earlier deployments, backups, config changes, rollback procedures I’d have freed up time for design, architecture, and learning.</p>
+<p><strong><em>Lesson: Automate early and often. The short-term pain pays off tenfold later.</em></strong></p>
+<h2>3. Observability is not optional, it’s the backbone</h2>
+<p>On day one, logs meant “grep in server logs”, metrics meant “check CPU or RAM usage occasionally”, and alerting was almost non-existent. I thought monitoring was for production emergencies only.</p>
+<p>With time especially in multi-cloud or web3 environments I learned that proper logging, metrics, tracing and alerting are essential. Observability gives context, insight, and early warnings. Without it, you’re often blind until things go badly.</p>
+<p><strong><em>Lesson: Build observability from the start. You’ll thank yourself when something breaks at 2 a.m.</em></strong></p>
+<h2>4. Security and governance belong in the pipeline not after “everything works”</h2>
+<p>In the early days, security was a patch at the end. Secrets in plain text, permissions loosely managed, no structured identity or audit trails. I considered compliance “overkill” until I landed on projects where a simple misconfiguration caused hours of downtime or introduced uncertain risk.</p>
+<p>Truth is: security, access control, and governance must be baked into your infrastructure and CI/CD pipeline from day one.</p>
+<p><strong><em>Lesson: Think security first not as an afterthought.</em></strong></p>
+<h2>5. Communication and “human infrastructure” matter more than tools</h2>
+<p>I spent months learning Terraform, CloudFormation, Kubernetes, Docker, Ansible; you name it, thinking tech alone would make me a great DevOps engineer. What I learned eventually is that tools don’t solve problems people do.</p>
+<p>Knowing how to communicate with developers, QA, product, operations aligning expectations, sharing context, being transparent turned out to be the most powerful skill I developed.</p>
+<p><strong><em>Lesson: Master communication, empathy, and collaboration alongside technical tools.</em></strong></p>
+<h2>6. Not every project needs “the latest and greatest” — choose pragmatically</h2>
+<p>Back then I was eager to experiment: “Let’s deploy Kubernetes for a tiny service”, “Let’s try serverless for this batch job”, “Let’s use 10 different tools just because they are cool.” I spent time juggling complexity for marginal benefits.</p>
+<p>Over the years I’ve learned that simplicity, reliability, and maintainability often win over novelty. Choose what solves your problems, not what wins you “stack-flex” points.</p>
+<p><strong><em>Lesson: Be pragmatic. Choose simplicity and clarity over hype.</em></strong></p>
+<h2>7. Infrastructure costs treat them like real budget lines</h2>
+<p>In my early days I never paid attention to cost optimization. Cloud bills were abstract, distant “someone else will handle it”. On smaller projects it didn’t matter. On larger ones especially hybrid cloud or multi-region I saw costs ballooning. Unused instances, overprovisioned resources, inefficient storage they added up fast.</p>
+<p>If I had built cost visibility, tagging, budgeting, and regular cost reviews from day one, I would have saved a lot of waste.</p>
+<p><strong><em>Lesson: Treat cloud infrastructure like a business asset; optimize proactively.</em></strong></p>
+<h2>8. Documentation isn’t optional, it’s survival</h2>
+<p>I used to think, “Docs are nice, but I know what I did, I don’t need to document.” Fast-forward a few months: teammates asking how a pipeline works, on-call rotations struggling without context, new engineers lost in ambiguous configs.</p>
+<p>Good documentation architecture diagrams, runbooks, onboarding guides, process flows saves time and mental overhead down the line.</p>
+<p><strong><em>Lesson: Document everything, even the “obvious” stuff. Your future self (and future teammates) will thank you.</em></strong></p>
+<h2>9. Expect and embrace uncertainty design for failure</h2>
+<p>Cloud, scale, web3, nothing is guaranteed. Services go down. APIs evolve. Traffic spikes. Requirements change. Early in my career I built as if “this will behave forever.” Mistake.</p>
+<p>Over time I learned to design for failure graceful degradation, automation for recovery, blue/green or canary deployments, rollback paths, monitoring, fallback mechanisms.</p>
+<p><strong><em>Lesson: Assume change and failure build systems that survive them gracefully.</em></strong></p>
+<h2>10. Never stop learning the landscape moves fast</h2>
+<p>When I started, containers were a novelty; serverless was in its infancy. Now we have multi-cloud orchestration, edge computing, web3, infrastructure as code frameworks evolving rapidly.</p>
+<p>I wish I had realized earlier that DevOps isn’t a destination it’s a continuous journey. Staying curious, reading, experimenting, learning from mistakes, that’s what keeps you relevant.</p>
+<p><strong><em>Lesson: Be a lifelong student. Your skills depreciate if you stand still.</em></strong></p>
+<h2>Wrapping Up: What I Wish I Could Tell My Younger Self</h2>
+<p>If I could go back nine years and whisper one piece of advice into my own ear, it would be this:</p>
+<p><em>Build as if you’ll be responsible for it forever.</em></p>
+<p><em>Automate, document, secure, communicate, from day one.</em></p>
+<p>Because when you build with discipline, intent, and respect for the future, you don’t just create infrastructure you build trust, stability, and a foundation for growth.</p>
+<p>If you’re new to DevOps or just starting out, treat this as a survival guide.</p>
+<p>If you’re experienced maybe you’ll recognize a few of these lessons. Either way hope this helps shape your path and save you from avoidable pain.</p>

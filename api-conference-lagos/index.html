@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Prompts to Autonomous Systems: My Talk at API Conference Lagos 2026 | Peterson Nwoko</title>
+<meta name="description" content="My Lagos keynote on building production-ready AI agents on Google Cloud, and why the model is the easy part.">
+<link rel="canonical" href="https://blogs.petersonwoko.com/api-conference-lagos/">
+<meta property="og:title" content="From Prompts to Autonomous Systems: My Talk at API Conference Lagos 2026 | Peterson Nwoko">
+<meta property="og:description" content="My Lagos keynote on building production-ready AI agents on Google Cloud, and why the model is the easy part.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://blogs.petersonwoko.com/api-conference-lagos/">
+<meta property="og:image" content="https://blogs.petersonwoko.com/assets/ai.svg">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Peterson Nwoko’s Blog" href="../feed.xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("reading-theme")||"auto"}catch{}</script>
+<link rel="stylesheet" href="../styles.css">
+<script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../assets/peterson.jpg" alt="" width="42" height="42">Peterson Nwoko</a>
+<nav aria-label="Main">
+<a href="../#articles">Articles</a>
+<a href="https://petersonwoko.com/">Portfolio <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<a class="rss" href="../feed.xml" aria-label="RSS feed" title="RSS feed"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg></a>
+<button id="theme" aria-label="Toggle dark mode" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
+</nav>
+</div></header>
+<main id="main" class="wrap">
+<article>
+<a class="back" href="../#articles"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 12H4m7-7-7 7 7 7"/></svg> All articles</a>
+<span class="meta"><b>AI</b><time datetime="2026-10-26">Oct 26, 2026</time><span>2 min read</span></span>
+<h1>From Prompts to Autonomous Systems: My Talk at API Conference Lagos 2026</h1>
+<a class="author" href="https://petersonwoko.com/"><img src="../assets/peterson.jpg" alt="" width="35" height="35">Peterson Nwoko</a>
+
+<div class="prose"><figure><img alt="Peterson Nwoko speaking at API Conference Lagos" loading="lazy" src="../assets/photo-0.webp"/></figure>
+<p><em>A recap of my keynote on building production-ready AI agents, and why the model is the easy part.</em></p>
+<p>On July 25th, I gave a keynote at API Conference Lagos 2026. My talk was “From Prompts to Autonomous Systems: Architecting Production-Ready AI Agents on Google Cloud.”</p>
+<p>The slot was 20 minutes, so I cut the live demo and focused on the architecture. That is the part people can take home anyway.</p>
+<p>I started with a simple problem. A demo has no memory of being wrong. Plenty of agents look great on stage and then fall over in production. My aim was to show what closes that gap.</p>
+<figure><img alt="Presenting the limits of prompting on stage" loading="lazy" src="../assets/photo-1.webp"/></figure>
+<p>Next, I walked through a capability ladder. It goes from a plain prompt to retrieval, to tools, to workflows, to full agents. Each step adds power and risk. Most problems don’t need the top rung, so I’d say climb only as far as the problem forces you. Also, some steps should not be left to a model at all. Google’s own ADK describes its SequentialAgent as deterministic, which fits fixed steps well.</p>
+<figure><img alt="The capability ladder for AI systems" loading="lazy" src="../assets/photo-2.webp"/></figure>
+<p>Then came the control loop: plan, act, observe, reflect. Tools sit behind a clear contract, and idempotency keys make sure a retry doesn’t do the same thing twice. The model proposes. Your code disposes.</p>
+<p>Guardrails got the most time. Budget caps are enforced in code, because a prompt is only a request. Identity matters too. The blast radius of a bad plan is exactly the identity it runs as, so I covered short-lived credentials with Workload Identity Federation.</p>
+<p>The climax was the Enterprise Agent Runtime architecture. Without a demo, I was open about what was real and what was a reference stand-in. That honesty is what makes a diagram believable.</p>
+<figure><img alt="Retrieval architecture on Google Cloud" loading="lazy" src="../assets/photo-3.webp"/></figure>
+<p>Last, I covered how to measure an agent with four numbers: task success, steps per task, tool error rate, and cost per resolved task. If you can’t see those, you are guessing.</p>
+<p>It was great to meet people after the session and hear what they are building. Thank you to Api Conf Lagos for hosting, and to everyone who came to my session</p>
+</div>
+<div class="copies"><p>Also published on</p><div class="links"><a href="https://medium.com/@petersonwoko/from-prompts-to-autonomous-systems-my-talk-at-api-conference-lagos-2026-7a769172ebf6">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a class="next" href="../windows-server-upgrades/"><span>Read next <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span><strong>Windows Server 2016 is going end of life: how I did in-place upgrades on EC2 with an agent</strong></a>
+</article>
+</main>
+<footer><div class="wrap">
+<div><p>I also write on</p><div class="links"><a href="https://medium.com/@petersonwoko">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://dev.to/petersonwoko">DEV <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://builder.aws.com/community/@peterson">AWS Builder Center <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a href="../feed.xml"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg> RSS feed</a>
+<a href="#top">Back to top</a>
+</div></footer>
+</body></html>

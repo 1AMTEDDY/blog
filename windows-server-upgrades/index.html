@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Server 2016 is going end of life: how I did in-place upgrades on EC2 with an agent | Peterson Nwoko</title>
+<meta name="description" content="How an agent helped me check 10+ EC2 instances before and after upgrading them to Windows Server 2022.">
+<link rel="canonical" href="https://blogs.petersonwoko.com/windows-server-upgrades/">
+<meta property="og:title" content="Windows Server 2016 is going end of life: how I did in-place upgrades on EC2 with an agent | Peterson Nwoko">
+<meta property="og:description" content="How an agent helped me check 10+ EC2 instances before and after upgrading them to Windows Server 2022.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://blogs.petersonwoko.com/windows-server-upgrades/">
+<meta property="og:image" content="https://blogs.petersonwoko.com/assets/ai.svg">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Peterson Nwoko’s Blog" href="../feed.xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("reading-theme")||"auto"}catch{}</script>
+<link rel="stylesheet" href="../styles.css">
+<script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../assets/peterson.jpg" alt="" width="42" height="42">Peterson Nwoko</a>
+<nav aria-label="Main">
+<a href="../#articles">Articles</a>
+<a href="https://petersonwoko.com/">Portfolio <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<a class="rss" href="../feed.xml" aria-label="RSS feed" title="RSS feed"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg></a>
+<button id="theme" aria-label="Toggle dark mode" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
+</nav>
+</div></header>
+<main id="main" class="wrap">
+<article>
+<a class="back" href="../#articles"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 12H4m7-7-7 7 7 7"/></svg> All articles</a>
+<span class="meta"><b>AI</b><time datetime="2026-10-24">Oct 24, 2026</time><span>1 min read</span></span>
+<h1>Windows Server 2016 is going end of life: how I did in-place upgrades on EC2 with an agent</h1>
+<a class="author" href="https://petersonwoko.com/"><img src="../assets/peterson.jpg" alt="" width="35" height="35">Peterson Nwoko</a>
+
+<div class="prose"><p>Windows Server 2016 reaches end of extended support on January 12, 2027. If you still run it on EC2, the clock is ticking.</p>
+<p>I recently upgraded 10+ EC2 instances in place to Windows Server 2022. An agent did the pre and post validation, and a human approved every step. It saved us at least a few hours of checking. Also, every server got the same checks.</p>
+<p>Testing taught me a few things.</p>
+<p>First, pin the edition. A plain setup command stalled on the edition page, and SSM can’t click a button. Now the agent detects the edition and a human confirms it.</p>
+<p>Disk space was next. One test run failed because C: was too full. We grew the root volume from 30 GB to 50 GB. Today, 20 GB free is a hard gate. And never copy the media onto C:.</p>
+<p>Know your rollback. Restoring an AMI gives you a new instance ID and IP. Replace Root Volume keeps both. So take a direct root snapshot before you start.</p>
+<p>Go canary first. Upgrade one server, check it, then do the rest. Also, test the app and not only the OS. Seeing the new build number tells you very little.</p>
+<p>One more thing. After the upgrade, our patch tool still showed the old OS version, so patching stalled until it refreshed. Check that early.</p>
+<p>SSM has to be online before anything else. It is the only way in. When it wasn’t, the agent helped troubleshoot it first.</p>
+<p>Still on 2016? What’s your plan?</p>
+<p>#AWS #EC2 #WindowsServer #AWSCommunityBuilders</p>
+</div>
+<div class="copies"><p>Also published on</p><div class="links"><a href="https://medium.com/@petersonwoko/windows-server-2016-is-going-end-of-life-how-i-did-in-place-upgrades-on-ec2-with-an-agent-58ea48108bef">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://dev.to/aws-builders/windows-server-2016-is-going-end-of-life-how-i-did-in-place-upgrades-on-ec2-with-an-agent-4fpi">DEV <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://builder.aws.com/content/3L9aUjjFKO69zheziVeykPZz8Re/windows-server-2016-is-going-end-of-life-how-i-did-in-place-upgrades-on-ec2-with-an-agent">AWS Builder Center <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a class="next" href="../storage-gateways/"><span>Read next <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span><strong>Migrating Storage Gateways from Amazon Linux 2 to AL2023 After the EOL Deadline</strong></a>
+</article>
+</main>
+<footer><div class="wrap">
+<div><p>I also write on</p><div class="links"><a href="https://medium.com/@petersonwoko">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://dev.to/petersonwoko">DEV <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://builder.aws.com/community/@peterson">AWS Builder Center <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a href="../feed.xml"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg> RSS feed</a>
+<a href="#top">Back to top</a>
+</div></footer>
+</body></html>

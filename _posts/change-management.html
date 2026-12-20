@@ -1,0 +1,152 @@
+{
+  "title": "We Had CI/CD, but Deployments Still Took Days. Here's How I Automated Change Management.",
+  "date": "2026-11-15",
+  "topic": "DevOps",
+  "description": "Connecting ServiceNow to Azure DevOps brought a release process down from days to hours. The approvals stayed in place.",
+  "links": {
+    "Medium": "https://medium.com/@petersonwoko/we-had-ci-cd-but-deployments-still-took-days-heres-how-i-automated-change-management-8da79112d7ec"
+  }
+}
+
+<p>How integrating ServiceNow with Azure DevOps cut deployment delays while keeping enterprise change controls in place.</p>
+<p>Working in enterprise environments, I’ve noticed something. Having a CI/CD pipeline doesn’t mean you have a fast deployment process.</p>
+<p>You can automate builds, tests, infrastructure and application deployments. And you can still spend hours, or even days, waiting for a change request to get through approval.</p>
+<p>I’ve worked in environments where the technical side was already automated. The pipeline could build the application, run the checks and deploy. But before anything reached production, someone still had to create a change request and fill in the details. Then came the wait for approval and the coordination around the deployment.</p>
+<p>There were good reasons for those controls. The systems were business-critical, so production changes had to be reviewed, documented and traceable.</p>
+<p>The problem wasn’t that change management existed. The problem was how much manual work surrounded it.</p>
+<p>I worked on an automation effort that connected ServiceNow change management with Azure DevOps pipelines. The aim was to cut the admin work behind production changes without removing the controls that kept them auditable.</p>
+<p>A process that used to take days now took hours.</p>
+<h2>The Problem Wasn’t the Pipeline</h2>
+<p>When people talk about improving CI/CD, the talk usually goes to build times, test speed or deployment strategy. Those matter. But they weren’t the bottleneck here.</p>
+<p>The delays were happening around the pipeline.</p>
+<p>A production change needed details about what was being deployed and why. It also needed the systems affected, the validation steps and the rollback plan. All of that had to be recorded in ServiceNow before the change could go through approval.</p>
+<p>Here’s the catch. Most of that information already existed somewhere else. The pipeline knows the repository and build. The release process knows the target environment. The deployment configuration names the application being changed. Yet engineers were still copying it into a change request by hand.</p>
+<p>This caused three problems. It added time to every release. It opened the door to errors, like a wrong build number or an outdated plan. And it left the deployment record and the change record loosely connected, with no reliable link between them.</p>
+<p>That was the gap I wanted to close.</p>
+<h2>Connecting the Two Workflows</h2>
+<p>Before automating anything, I had to understand the existing process. In simple terms, it looked like this:</p>
+<pre>Prepare Deployment
+        |
+Create ServiceNow Change
+        |
+Enter Change Details
+        |
+Submit for Approval
+        |
+Wait for Authorisation
+        |
+Trigger Azure DevOps Pipeline
+        |
+Deploy to Production
+        |
+Update Change Record</pre>
+<p>The change record and the deployment pipeline were two separate workflows, and engineers had to juggle both. The goal wasn’t to get rid of the change request. It was to connect the two so information could flow between them.</p>
+<p>ServiceNow has REST APIs for change requests. Azure DevOps has pipeline APIs, service connections and environment controls. That made the integration possible.</p>
+<pre>import os
+import requests
+instance = os.environ["SERVICENOW_INSTANCE"]
+token = os.environ["SERVICENOW_TOKEN"]
+url = (
+    f"https://{instance}.service-now.com"
+    "/api/now/table/change_request"
+)
+payload = {
+    "short_description": "Production application release",
+    "description": "Deployment initiated through Azure DevOps",
+    "implementation_plan": "Execute approved release pipeline",
+    "backout_plan": "Follow the approved rollback procedure",
+    "test_plan": "Run post-deployment validation checks"
+}
+response = requests.post(
+    url,
+    headers={
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+    },
+    json=payload,
+    timeout=30
+)
+response.raise_for_status()
+change = response.json()["result"]
+print(f"Created change: {change['number']}")</pre>
+<p>The pipeline could now create the change record and fill in the fields it already knew, such as the application, environment, release version and deployment reference. Fields like risk and business impact still needed human input. But engineers no longer had to re-enter what the delivery system already had.</p>
+<p>One detail matters a lot here. Each deployment needs a stable release identifier. If a pipeline is rerun, the integration should look for an existing change first. Otherwise you get duplicate change requests for the same release.</p>
+<h2>Don’t Bypass Approval</h2>
+<p>Automating change management does not mean approving every change automatically. That would defeat the purpose of the control.</p>
+<p>The goal is to automate the admin and technical steps while keeping the required authorisation. For production, approval stays a mandatory condition before anything runs.</p>
+<pre>Deployment Requested
+        |
+Find Associated Change
+        |
+Is Change Approved? --No--&gt; Block or Wait
+        |
+       Yes
+        |
+Is Deployment Window Valid? --No--&gt; Block
+        |
+       Yes
+        |
+Deploy, then Record Result</pre>
+<p>The pipeline shouldn’t assume a change is approved just because a record exists. The record has to be in the right authorised state. It may also need to sit inside an approved window.</p>
+<pre>stages:
+- stage: Build
+  jobs:
+  - job: BuildApplication
+    steps:
+    - script: echo "Build and test application"
+- stage: ValidateChange
+  dependsOn: Build
+  jobs:
+  - job: CheckAuthorisation
+    steps:
+    - script: |
+        python scripts/validate_change.py
+      displayName: Validate approved change
+- stage: DeployProduction
+  dependsOn: ValidateChange
+  condition: succeeded()
+  jobs:
+  - deployment: ProductionDeployment
+    environment: production
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - script: echo "Execute production deployment"</pre>
+<p>I would also make the integration fail closed. If ServiceNow is down, or the response is unclear, the deployment should not go ahead on its own. That may delay a release for a while. But it’s safer than treating an API failure as approval.</p>
+<p>The enforcement matters too. If anyone who can edit the pipeline YAML can remove the approval step, the control isn’t strong enough. I would use centrally managed Azure DevOps environment checks, so the gate stays separate from the application code being deployed.</p>
+<h2>Plan for Things Going Wrong</h2>
+<p>Connecting two enterprise platforms creates failure cases that don’t exist when each runs alone.</p>
+<p>What if ServiceNow creates the change, but the pipeline times out before it gets the response? A blind retry creates a duplicate. What if the deployment succeeds, but the final update to the change record fails? Production is live, yet the record shows an old state.</p>
+<p>These aren’t reasons to avoid automation. They’re reasons to design it with care.</p>
+<ul>
+<li><strong>Idempotency</strong>: check for an existing change before creating one.</li>
+<li><strong>Bounded retries</strong>: retry temporary failures with backoff. An authentication error needs investigation, not more attempts.</li>
+<li><strong>Audit logging</strong>: record the release ID, change number, environment, authorisation and result, so any production deployment traces back to its approval.</li>
+</ul>
+<pre>Release ID: 2026.11.15.4
+Change: CHGXXXXXXX
+Environment: Production
+Authorisation: Approved
+Deployment: Successful</pre>
+<ul>
+<li><strong>Reconciliation</strong>: if the final update fails, a scheduled job or controlled retry should bring the records back in line. Nobody should find the mismatch by hand days later.</li>
+</ul>
+<p>Rollbacks need the same thinking. A rollback is still a production change, and the organisation needs a clear policy for how it’s authorised. It also isn’t always as simple as deploying an older artifact. If a release changed the database schema, rolling back the application alone may not restore the old behaviour. So the rollback plan should be reviewed as part of the change, not written as a generic line.</p>
+<h2>From Days to Hours</h2>
+<p>What used to take days could now be done in hours.</p>
+<p>I wouldn’t give all the credit to API calls. The gain came from cutting manual coordination and linking information that already existed. Change management and deployment automation stopped being two separate processes.</p>
+<p>It’s also worth separating admin lead time from approval time. Automation can remove duplicate data entry and needless handoffs. It shouldn’t remove a required human approval just to make a metric look better.</p>
+<h2>What I Took Away</h2>
+<p><strong>Understand the process before writing automation. </strong>Automate a poor process and you get a faster version of the same problems. Know which steps are real controls and which exist only because the systems aren’t connected.</p>
+<p><strong>Treat governance as part of platform engineering. </strong>Approvals, audit records and traceability are part of the deployment platform. They aren’t unrelated paperwork.</p>
+<p><strong>Keep authorisation separate from execution.</strong> The system that requests a deployment shouldn’t be able to approve its own production change.</p>
+<p><strong>Design for partial failures.</strong> Requests time out, pipelines get rerun and updates fail after deployment. Plan for it from day one.</p>
+<p><strong>Measure the whole release.</strong> Build time alone doesn’t tell you how fast a team ships. Also look at how long releases wait for approvals and coordination. Some of the biggest wins hide there.</p>
+<h2>Final Thoughts</h2>
+<p>This project changed how I think about CI/CD improvements.</p>
+<p>It’s easy to spend time tuning builds, trimming test time or speeding up deployments. Those help. But they don’t always fix the biggest delay. Here, the deployment technology wasn’t the problem. The manual work around change management was.</p>
+<p>By connecting ServiceNow with Azure DevOps, we cut repetitive admin work and lined the change process up with the real deployment workflow. A process that took days could be finished in hours, and nobody had to bypass governance to get there.</p>
+<p>For me, that’s one of the more valuable parts of platform engineering. It isn’t always about a new tool. Sometimes it’s about finding the friction between existing systems and removing it without creating new risks.</p>
+<p>A pipeline isn’t truly efficient if the automation stops before the approval process begins.</p>

@@ -1,0 +1,149 @@
+{
+  "title": "Deploying an AKS Cluster using Terraform and Azure DevOps",
+  "date": "2022-12-22",
+  "topic": "Kubernetes",
+  "description": "Provision an AKS cluster using Terraform, an Azure storage backend and an Azure DevOps pipeline.",
+  "links": {
+    "Medium": "https://medium.com/@petersonwoko/deploying-an-aks-cluster-using-terraform-and-azure-devops-b6bf19699c24"
+  }
+}
+
+<p>Azure Kubernetes Service (AKS) is a fully managed Kubernetes service that makes it easy to deploy and manage containerized applications. In this article, we will walk through the process of deploying an AKS cluster using Terraform and Azure DevOps.</p>
+<h2>Prerequisites:</h2>
+<ul>
+<li>An Azure subscription</li>
+<li>An Azure DevOps account</li>
+<li>Terraform installed locally</li>
+</ul>
+<h2>Step 1: Set up a Service Connection in Azure DevOps</h2>
+<p>In Azure DevOps, go to Project Settings &gt; Service Connections and click on the “New Service Connection” button. Select “Azure Resource Manager” as the type and click “Next.”</p>
+<p>Enter a name for the connection, select your Azure subscription, and click “Authorize.” You should now see a message indicating that the service connection has been successfully created.</p>
+<h2>Step 2: Create a Terraform configuration file</h2>
+<p>Now that we have a service connection set up, we can create a Terraform configuration file that defines the AKS cluster.</p>
+<p>Here is an example configuration file that creates an AKS cluster with two nodes:</p>
+<pre>provider "azurerm" {
+  version = "=2.37.0"
+  features {}
+}
+
+resource "azurerm_resource_group" "aks_rg" {
+  name     = "aks-rg"
+  location = "eastus"
+}
+
+resource "azurerm_kubernetes_cluster" "aks_cluster" {
+  name                = "aks-cluster"
+  location            = azurerm_resource_group.aks_rg.location
+  resource_group_name = azurerm_resource_group.aks_rg.name
+  dns_prefix          = "aks-cluster"
+
+  default_node_pool {
+    name       = "default"
+    node_count = 2
+    vm_size    = "Standard_D2s_v3"
+  }
+}</pre>
+<p>Save this file as “aks.tf” in your project directory.</p>
+<p><a href="#terraform-module">View footnote</a></p>
+<h2>Step 3: Set up terraform backend on Azure</h2>
+<p>Use a power shell script to create a key vault for terraform backend</p>
+<p>Example:</p>
+<pre>#### Parameters
+
+$keyvaultname = "xxxxx"
+$location = "xxxxx"
+$keyvaultrg = "xxxxxx"
+$sshkeysecret = "xxxxx"
+$spnclientid = "xxxxxx"
+$clientidkvsecretname = "xxxxxx"
+$spnclientsecret = "xxxxxx"
+$spnkvsecretname = "xxxxx"
+$spobjectID = "xxxxx"
+$userobjectid = "xxxxx"
+
+#### Create Key Vault
+
+New-AzResourceGroup -Name $keyvaultrg -Location $location
+
+New-AzKeyVault -Name $keyvaultname -ResourceGroupName $keyvaultrg -Location $location
+
+Set-AzKeyVaultAccessPolicy -VaultName $keyvaultname -UserPrincipalName $userobjectid -PermissionsToSecrets get,set,delete,list
+
+#### create an ssh key for setting up password-less login between agent nodes.
+
+ssh-keygen  -f ~/.ssh/id_rsa_terraform
+
+#### Add SSH Key in Azure Key vault secret
+
+$pubkey = cat ~/.ssh/id_rsa_terraform.pub
+
+$Secret = ConvertTo-SecureString -String $pubkey -AsPlainText -Force
+
+Set-AzKeyVaultSecret -VaultName $keyvaultname -Name $sshkeysecret -SecretValue $Secret
+
+#### Store service principal Client id in Azure KeyVault
+
+$Secret = ConvertTo-SecureString -String $spnclientid -AsPlainText -Force
+
+Set-AzKeyVaultSecret -VaultName $keyvaultname -Name $clientidkvsecretname -SecretValue $Secret
+
+#### Store service principal Secret in Azure KeyVault
+
+$Secret = ConvertTo-SecureString -String $spnclientsecret -AsPlainText -Force
+
+Set-AzKeyVaultSecret -VaultName $keyvaultname -Name $spnkvsecretname -SecretValue $Secret
+
+#### Provide Keyvault secret access to SPN using Keyvault access policy
+
+Set-AzKeyVaultAccessPolicy -VaultName $keyvaultname -ServicePrincipalName $spobjectID -PermissionsToSecrets Get,Set</pre>
+<p>Then create a storage account and container for terraform backend using power shell</p>
+<p>Example:</p>
+<pre>###CREATE STORAGE
+
+#begin
+# Update with the name of your subscription.
+#$SubscriptionName = "Development"
+Set-AzContext &lt;subscription-ID&gt;
+
+# Give a name to your new storage account. It must be lowercase! and be unique
+$StorageAccountName = ""
+$ResourceGroup = ""
+$SkuName = ""
+
+# Choose "West US" as an example.
+$Location = ""
+
+# Give a name to your new container.
+
+$ContainerName = ""
+
+# Add your Azure account to the local PowerShell environment.
+#Add-AzAccount -UseDeviceAuthentication
+
+# Set a default Azure subscription.
+#Select-AzSubscription -SubscriptionName $SubscriptionName -DefaultProfile
+
+# Create a new storage account.
+New-AzStorageAccount -StorageAccountName $StorageAccountName -ResourceGroupName $ResourceGroup  -Location $Location -SkuName $SkuName -kind Storage
+
+# Set a default storage account.
+#Set-AzureSubscription -CurrentStorageAccountName $StorageAccountName -SubscriptionName $SubscriptionName
+
+#set context
+$Context = (Set-AzCurrentStorageAccount -ResourceGroupName $ResourceGroup -Name $StorageAccountName).Context
+# Create a new container.
+New-AzStorageContainer -Name $ContainerName -Permission Off -Context $Context</pre>
+<h2>Step 4: Set up a Build Pipeline in Azure DevOps</h2>
+<p>Now that we have a Terraform configuration file, we can create a build pipeline in Azure DevOps to deploy the AKS cluster.</p>
+<p>In Azure DevOps, go to the “Pipelines” tab and click on the “Create Pipeline” button. Select “Azure Repos Git” as the source and select your repository. Click “Continue.”</p>
+<p>On the “Select a template” page, select “Empty job” and click “Finish.”</p>
+<p>Next, we will add tasks to the pipeline to build and deploy the AKS cluster.</p>
+<p>You may need to add the terraform extension from the azure marketplace for the first time.</p>
+<p>Add a “Terraform Init” task to the pipeline. This task will initialize the Terraform working directory.</p>
+<p>Add a “Terraform Plan” task to the pipeline. This task will create an execution plan for the Terraform configuration.</p>
+<p>Add a “Terraform Apply” task to the pipeline. This task will apply the execution plan and create the AKS cluster.</p>
+<p>Make sure to set the “Terraform Executable” field in each task to the path of your Terraform executable. You can also specify the path to your Terraform configuration file in the “Additional Arguments” field.</p>
+<h2>Step 5: Run the Build Pipeline</h2>
+<p>Finally, we can run the build pipeline to deploy the AKS cluster. Click the “Save and Run” button to save the pipeline and start the build.</p>
+<p id="terraform-module">Visit my <a href="https://github.com/1AMTEDDY/devops/tree/master/Devops/TERRAFORM/Azurerm_Templates/AKS-CLUSTER/Terraform">GitHub repository</a> for a more comprehensive terraform module as well as azure-devops pipeline .yml file you can use.</p>
+<p>Thanks for reading. Happy automating.</p>

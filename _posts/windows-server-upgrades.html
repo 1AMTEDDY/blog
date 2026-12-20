@@ -1,0 +1,23 @@
+{
+  "title": "Windows Server 2016 is going end of life: how I did in-place upgrades on EC2 with an agent",
+  "date": "2026-10-24",
+  "topic": "AI",
+  "description": "How an agent helped me check 10+ EC2 instances before and after upgrading them to Windows Server 2022.",
+  "links": {
+    "Medium": "https://medium.com/@petersonwoko/windows-server-2016-is-going-end-of-life-how-i-did-in-place-upgrades-on-ec2-with-an-agent-58ea48108bef",
+    "DEV": "https://dev.to/aws-builders/windows-server-2016-is-going-end-of-life-how-i-did-in-place-upgrades-on-ec2-with-an-agent-4fpi",
+    "AWS Builder Center": "https://builder.aws.com/content/3L9aUjjFKO69zheziVeykPZz8Re/windows-server-2016-is-going-end-of-life-how-i-did-in-place-upgrades-on-ec2-with-an-agent"
+  }
+}
+
+<p>Windows Server 2016 reaches end of extended support on January 12, 2027. If you still run it on EC2, the clock is ticking.</p>
+<p>I recently upgraded 10+ EC2 instances in place to Windows Server 2022. An agent did the pre and post validation, and a human approved every step. It saved us at least a few hours of checking. Also, every server got the same checks.</p>
+<p>Testing taught me a few things.</p>
+<p>First, pin the edition. A plain setup command stalled on the edition page, and SSM can’t click a button. Now the agent detects the edition and a human confirms it.</p>
+<p>Disk space was next. One test run failed because C: was too full. We grew the root volume from 30 GB to 50 GB. Today, 20 GB free is a hard gate. And never copy the media onto C:.</p>
+<p>Know your rollback. Restoring an AMI gives you a new instance ID and IP. Replace Root Volume keeps both. So take a direct root snapshot before you start.</p>
+<p>Go canary first. Upgrade one server, check it, then do the rest. Also, test the app and not only the OS. Seeing the new build number tells you very little.</p>
+<p>One more thing. After the upgrade, our patch tool still showed the old OS version, so patching stalled until it refreshed. Check that early.</p>
+<p>SSM has to be online before anything else. It is the only way in. When it wasn’t, the agent helped troubleshoot it first.</p>
+<p>Still on 2016? What’s your plan?</p>
+<p>#AWS #EC2 #WindowsServer #AWSCommunityBuilders</p>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What I Wish I Knew When I Started DevOps 8 Years In, Looking Back | Peterson Nwoko</title>
+<meta name="description" content="Eight years in, these are the lessons I wish someone had shared with me when I started.">
+<link rel="canonical" href="https://blogs.petersonwoko.com/starting-devops/">
+<meta property="og:title" content="What I Wish I Knew When I Started DevOps 8 Years In, Looking Back | Peterson Nwoko">
+<meta property="og:description" content="Eight years in, these are the lessons I wish someone had shared with me when I started.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://blogs.petersonwoko.com/starting-devops/">
+<meta property="og:image" content="https://blogs.petersonwoko.com/assets/devops.svg">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Peterson Nwoko’s Blog" href="../feed.xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("reading-theme")||"auto"}catch{}</script>
+<link rel="stylesheet" href="../styles.css">
+<script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../assets/peterson.jpg" alt="" width="42" height="42">Peterson Nwoko</a>
+<nav aria-label="Main">
+<a href="../#articles">Articles</a>
+<a href="https://petersonwoko.com/">Portfolio <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<a class="rss" href="../feed.xml" aria-label="RSS feed" title="RSS feed"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg></a>
+<button id="theme" aria-label="Toggle dark mode" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
+</nav>
+</div></header>
+<main id="main" class="wrap">
+<article>
+<a class="back" href="../#articles"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M21 12H4m7-7-7 7 7 7"/></svg> All articles</a>
+<span class="meta"><b>DevOps</b><time datetime="2025-12-04">Dec 4, 2025</time><span>5 min read</span></span>
+<h1>What I Wish I Knew When I Started DevOps 8 Years In, Looking Back</h1>
+<a class="author" href="https://petersonwoko.com/"><img src="../assets/peterson.jpg" alt="" width="35" height="35">Peterson Nwoko</a>
+<details><summary>In this article</summary><ul><li><a href="#s1-1-infrastructure-is-code-treat-it-like-code-from-day-one">1. Infrastructure is code treat it like code from day one</a></li><li><a href="#s2-2-automation-over-manual-even-small-tasks">2. Automation over manual even small tasks</a></li><li><a href="#s3-3-observability-is-not-optional-it-s-the-backbone">3. Observability is not optional, it’s the backbone</a></li><li><a href="#s4-4-security-and-governance-belong-in-the-pipeline-not-after-everything-works">4. Security and governance belong in the pipeline not after “everything works”</a></li><li><a href="#s5-5-communication-and-human-infrastructure-matter-more-than-tools">5. Communication and “human infrastructure” matter more than tools</a></li><li><a href="#s6-6-not-every-project-needs-the-latest-and-greatest-choose-pragmatically">6. Not every project needs “the latest and greatest” — choose pragmatically</a></li><li><a href="#s7-7-infrastructure-costs-treat-them-like-real-budget-lines">7. Infrastructure costs treat them like real budget lines</a></li><li><a href="#s8-8-documentation-isn-t-optional-it-s-survival">8. Documentation isn’t optional, it’s survival</a></li><li><a href="#s9-9-expect-and-embrace-uncertainty-design-for-failure">9. Expect and embrace uncertainty design for failure</a></li><li><a href="#s10-10-never-stop-learning-the-landscape-moves-fast">10. Never stop learning the landscape moves fast</a></li><li><a href="#s11-wrapping-up-what-i-wish-i-could-tell-my-younger-self">Wrapping Up: What I Wish I Could Tell My Younger Self</a></li></ul></details>
+<div class="prose"><figure><img alt="What I wish I knew when I started DevOps" loading="lazy" src="../assets/photo-5.webp"/></figure>
+<p>I still remember my first day stepping into DevOps. Fresh out of secondary school (or self-learning, in my case), eager, somewhat overwhelmed and convinced that “cloud” was just a buzzword and infrastructure was a side-task for backend devs. Eight years later, with experience across AWS, Azure, GCP, Oracle Cloud, and even in web3 projects here’s a brutally honest list of lessons I wish someone had told me back then.</p>
+<h2 id="s1-1-infrastructure-is-code-treat-it-like-code-from-day-one">1. Infrastructure is code treat it like code from day one</h2>
+<p>Back when I started, I treated infrastructure as “static setup”: servers are created, resources configured, done. No version history. No peer review. Just clicking and hoping it works.</p>
+<p>If I had known the value of writing infrastructure as code (IaC) using version control, code review, and modular design I would have saved myself countless outages, configuration drift, and “works on my box” problems.</p>
+<p><strong><em>Lesson: Every cloud resource is code; manage it with the same discipline as application code.</em></strong></p>
+<h2 id="s2-2-automation-over-manual-even-small-tasks">2. Automation over manual even small tasks</h2>
+<p>Manual scripts, SCP-ing files, manual patching I did them all. When deadlines loomed, “manual + quick” felt faster. But over time I realized that manual effort leads to inconsistency, human error, and technical debt.</p>
+<p>If I had automated routine tasks earlier deployments, backups, config changes, rollback procedures I’d have freed up time for design, architecture, and learning.</p>
+<p><strong><em>Lesson: Automate early and often. The short-term pain pays off tenfold later.</em></strong></p>
+<h2 id="s3-3-observability-is-not-optional-it-s-the-backbone">3. Observability is not optional, it’s the backbone</h2>
+<p>On day one, logs meant “grep in server logs”, metrics meant “check CPU or RAM usage occasionally”, and alerting was almost non-existent. I thought monitoring was for production emergencies only.</p>
+<p>With time especially in multi-cloud or web3 environments I learned that proper logging, metrics, tracing and alerting are essential. Observability gives context, insight, and early warnings. Without it, you’re often blind until things go badly.</p>
+<p><strong><em>Lesson: Build observability from the start. You’ll thank yourself when something breaks at 2 a.m.</em></strong></p>
+<h2 id="s4-4-security-and-governance-belong-in-the-pipeline-not-after-everything-works">4. Security and governance belong in the pipeline not after “everything works”</h2>
+<p>In the early days, security was a patch at the end. Secrets in plain text, permissions loosely managed, no structured identity or audit trails. I considered compliance “overkill” until I landed on projects where a simple misconfiguration caused hours of downtime or introduced uncertain risk.</p>
+<p>Truth is: security, access control, and governance must be baked into your infrastructure and CI/CD pipeline from day one.</p>
+<p><strong><em>Lesson: Think security first not as an afterthought.</em></strong></p>
+<h2 id="s5-5-communication-and-human-infrastructure-matter-more-than-tools">5. Communication and “human infrastructure” matter more than tools</h2>
+<p>I spent months learning Terraform, CloudFormation, Kubernetes, Docker, Ansible; you name it, thinking tech alone would make me a great DevOps engineer. What I learned eventually is that tools don’t solve problems people do.</p>
+<p>Knowing how to communicate with developers, QA, product, operations aligning expectations, sharing context, being transparent turned out to be the most powerful skill I developed.</p>
+<p><strong><em>Lesson: Master communication, empathy, and collaboration alongside technical tools.</em></strong></p>
+<h2 id="s6-6-not-every-project-needs-the-latest-and-greatest-choose-pragmatically">6. Not every project needs “the latest and greatest” — choose pragmatically</h2>
+<p>Back then I was eager to experiment: “Let’s deploy Kubernetes for a tiny service”, “Let’s try serverless for this batch job”, “Let’s use 10 different tools just because they are cool.” I spent time juggling complexity for marginal benefits.</p>
+<p>Over the years I’ve learned that simplicity, reliability, and maintainability often win over novelty. Choose what solves your problems, not what wins you “stack-flex” points.</p>
+<p><strong><em>Lesson: Be pragmatic. Choose simplicity and clarity over hype.</em></strong></p>
+<h2 id="s7-7-infrastructure-costs-treat-them-like-real-budget-lines">7. Infrastructure costs treat them like real budget lines</h2>
+<p>In my early days I never paid attention to cost optimization. Cloud bills were abstract, distant “someone else will handle it”. On smaller projects it didn’t matter. On larger ones especially hybrid cloud or multi-region I saw costs ballooning. Unused instances, overprovisioned resources, inefficient storage they added up fast.</p>
+<p>If I had built cost visibility, tagging, budgeting, and regular cost reviews from day one, I would have saved a lot of waste.</p>
+<p><strong><em>Lesson: Treat cloud infrastructure like a business asset; optimize proactively.</em></strong></p>
+<h2 id="s8-8-documentation-isn-t-optional-it-s-survival">8. Documentation isn’t optional, it’s survival</h2>
+<p>I used to think, “Docs are nice, but I know what I did, I don’t need to document.” Fast-forward a few months: teammates asking how a pipeline works, on-call rotations struggling without context, new engineers lost in ambiguous configs.</p>
+<p>Good documentation architecture diagrams, runbooks, onboarding guides, process flows saves time and mental overhead down the line.</p>
+<p><strong><em>Lesson: Document everything, even the “obvious” stuff. Your future self (and future teammates) will thank you.</em></strong></p>
+<h2 id="s9-9-expect-and-embrace-uncertainty-design-for-failure">9. Expect and embrace uncertainty design for failure</h2>
+<p>Cloud, scale, web3, nothing is guaranteed. Services go down. APIs evolve. Traffic spikes. Requirements change. Early in my career I built as if “this will behave forever.” Mistake.</p>
+<p>Over time I learned to design for failure graceful degradation, automation for recovery, blue/green or canary deployments, rollback paths, monitoring, fallback mechanisms.</p>
+<p><strong><em>Lesson: Assume change and failure build systems that survive them gracefully.</em></strong></p>
+<h2 id="s10-10-never-stop-learning-the-landscape-moves-fast">10. Never stop learning the landscape moves fast</h2>
+<p>When I started, containers were a novelty; serverless was in its infancy. Now we have multi-cloud orchestration, edge computing, web3, infrastructure as code frameworks evolving rapidly.</p>
+<p>I wish I had realized earlier that DevOps isn’t a destination it’s a continuous journey. Staying curious, reading, experimenting, learning from mistakes, that’s what keeps you relevant.</p>
+<p><strong><em>Lesson: Be a lifelong student. Your skills depreciate if you stand still.</em></strong></p>
+<h2 id="s11-wrapping-up-what-i-wish-i-could-tell-my-younger-self">Wrapping Up: What I Wish I Could Tell My Younger Self</h2>
+<p>If I could go back nine years and whisper one piece of advice into my own ear, it would be this:</p>
+<p><em>Build as if you’ll be responsible for it forever.</em></p>
+<p><em>Automate, document, secure, communicate, from day one.</em></p>
+<p>Because when you build with discipline, intent, and respect for the future, you don’t just create infrastructure you build trust, stability, and a foundation for growth.</p>
+<p>If you’re new to DevOps or just starting out, treat this as a survival guide.</p>
+<p>If you’re experienced maybe you’ll recognize a few of these lessons. Either way hope this helps shape your path and save you from avoidable pain.</p>
+</div>
+<div class="copies"><p>Also published on</p><div class="links"><a href="https://medium.com/@petersonwoko/what-i-wish-i-knew-when-i-started-devops-8-years-in-looking-back-1a4ff99bc0aa">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a class="next" href="../planning-tomorrow/"><span>Read next <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span><strong>The Best Habit I Developed This Year for Productivity</strong></a>
+</article>
+</main>
+<footer><div class="wrap">
+<div><p>I also write on</p><div class="links"><a href="https://medium.com/@petersonwoko">Medium <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://dev.to/petersonwoko">DEV <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://builder.aws.com/community/@peterson">AWS Builder Center <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
+<a href="../feed.xml"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 5a15 15 0 0 1 15 15M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/></svg> RSS feed</a>
+<a href="#top">Back to top</a>
+</div></footer>
+</body></html>

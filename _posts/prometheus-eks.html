@@ -1,0 +1,75 @@
+{
+  "title": "Setting Up Prometheus Monitoring on AWS EKS (2026)",
+  "date": "2026-01-15",
+  "topic": "Kubernetes",
+  "description": "A walkthrough of the Helm setup I use to run Prometheus and Grafana on Amazon EKS.",
+  "links": {
+    "Medium": "https://medium.com/@petersonwoko/setting-up-prometheus-monitoring-on-aws-eks-2026-58139c7060d2"
+  }
+}
+
+<p>Prometheus is an open-source, Kubernetes-native monitoring and alerting system that scrapes, stores, and queries time-series metrics. On AWS, Prometheus can either be deployed inside an EKS cluster via Helm charts or integrated with Amazon Managed Service for Prometheus (AMP) for long-term, scalable storage and querying.</p>
+<p>This guide focuses on deploying Prometheus in your EKS cluster using the recommended kube-prometheus-stack Helm chart (which includes the Prometheus Operator, Alertmanager, node-exporters, kube-state-metrics, etc.).</p>
+<h2>Prerequisites</h2>
+<p>Before beginning:</p>
+<ul><li>🛠️ Amazon EKS cluster is up and running (with at least one worker node).</li><li>🧰 kubectl installed and configured with access to your EKS cluster.</li><li>🪝 Helm (v3+) installed locally.</li><li>Optional but recommended: AWS CLI configured for your AWS account.</li></ul>
+<h2>Step 1 — Create a Dedicated Monitoring Namespace</h2>
+<p>It’s best practice to isolate monitoring tools in their own namespace:</p>
+<pre>kubectl create namespace monitoring</pre>
+<h2>Step 2 — Add Required Helm Repositories</h2>
+<p>Add the official Prometheus and Grafana chart repositories so Helm knows where to fetch the charts from:</p>
+<pre>helm repo add prometheus-community https://prometheus-community.github.io/helm-charts</pre>
+<pre>helm repo add grafana https://grafana.github.io/helm-charts</pre>
+<pre>helm repo update</pre>
+<p>This registers the repositories for both Prometheus and Grafana charts.</p>
+<h2>Step 3 — Deploy Prometheus (with Operator) via Helm</h2>
+<p>The kube-prometheus-stack chart installs the Prometheus Operator and all related components:</p>
+<pre>helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+--namespace monitoring \
+--create-namespace</pre>
+<p>💡 This chart deploys:</p>
+<ul>
+<li>Prometheus (server)</li>
+<li>Alertmanager</li>
+<li>Node Exporters (for node-level metrics)</li>
+<li>Kube-State-Metrics (Kubernetes API metrics)</li>
+<li>Prometheus Operator</li>
+<li>Default scrape configurations and dashboards</li>
+</ul>
+<h2>Step 4 — Verify Deployment Health</h2>
+<p>Check that all monitoring-related Pods are running:</p>
+<pre>kubectl get pods -n monitoring</pre>
+<p>You should see several Pods for Prometheus, Grafana, Alertmanager, and exporters.</p>
+<h2>Step 5 — Accessing the Prometheus Dashboard</h2>
+<p>Prometheus itself is exposed via a Kubernetes service. For local access, use port forwarding:</p>
+<pre>kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090</pre>
+<p>Then visit:</p>
+<p><code>http://localhost:9090</code></p>
+<p>You can now run queries using PromQL, explore targets, and view alerts.</p>
+<h2>Step 6 — (Optional) Expose Prometheus Externally</h2>
+<p>For team access in a non-local environment, update the Service type to LoadBalancer:</p>
+<ol><li>Edit the Prometheus service:</li></ol>
+<pre>kubectl edit svc kube-prometheus-stack-prometheus -n monitoring</pre>
+<ol start="2"><li>Change type: ClusterIP → type: LoadBalancer.</li><li>Save and exit. Then fetch the external address:</li></ol>
+<pre>kubectl get svc -n monitoring</pre>
+<p>You will see a public IP or DNS from AWS ELB.</p>
+<h2>Step 7 — (Optional) Access Grafana</h2>
+<p>Grafana is deployed with the stack, so:</p>
+<pre>kubectl port-forward -n monitoring svc/kube-prometheus-stack-grafana 3000:80</pre>
+<p>Then open:</p>
+<p><code>http://localhost:3000</code></p>
+<p>Credentials are stored in a secret. To retrieve the admin password:</p>
+<pre>kubectl get secret -n monitoring kube-prometheus-stack-grafana -o jsonpath="{.data.admin-password}" | base64 --decode</pre>
+<h2>Notes &amp; Best Practices</h2>
+<h3>Persistent Storage</h3>
+<p>In production, configure persistent volume claims for Prometheus (and Grafana) so that metrics and dashboards survive pod restarts. For example, when installing with Helm you can set:</p>
+<pre>--set prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage=10Gi</pre>
+<p>This allocates persistent storage for Prometheus data.</p>
+<h3>Amazon Managed Service Option</h3>
+<p>You can also leverage Amazon Managed Service for Prometheus (AMP) — a fully managed, scalable metrics backend integrated with AWS security and IAM. EKS can scrape metrics and remote-write them into AMP for long-term retention and cross-cluster analytics.</p>
+<h3>IAM &amp; Security</h3>
+<p>If you plan to integrate AMP or use service account IAM permissions, consider IAM Roles for Service Accounts (IRSA) for secure access without static credentials.</p>
+<h2>Summary</h2>
+<div class="table" tabindex="0" role="region" aria-label="Components"><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Prometheus Server</td><td>Collects &amp; stores metrics</td></tr><tr><td>Alertmanager</td><td>Handles alert rule notifications</td></tr><tr><td>Node Exporter</td><td>Node-level metrics</td></tr><tr><td>Kube-State-Metrics</td><td>Kubernetes API object metrics</td></tr><tr><td>Grafana</td><td>Visualization &amp; dashboards</td></tr></tbody></table></div>
+<p>With the above steps, you will have a robust monitoring stack deployed in AWS EKS using the best available tooling in 2026.</p>
+<p>Happy monitoring! 🔍📈</p>
