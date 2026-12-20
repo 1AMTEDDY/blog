@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <rss version="2.0">
   <channel>
-    <title>Peterson Nwoko’s Blog</title>
+    <title>Systems in Practice by Peterson Nwoko</title>
     <link>https://blogs.petersonwoko.com/</link>
-    <description>Field notes on cloud infrastructure, Kubernetes and DevOps by Peterson Nwoko, a platform engineer and CTO in Lagos.</description>
+    <description>Articles on cloud infrastructure, Kubernetes and DevOps by Peterson Nwoko, a platform engineer and CTO in Lagos.</description>
     <language>en</language>
     <item>
       <title>From Wild West Infrastructure to a Structured Cloud Migration: How I Used AWS MGN and Azure Migrate</title>

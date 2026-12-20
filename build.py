@@ -10,8 +10,8 @@ import re
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://' + (ROOT / 'CNAME').read_text().strip() + '/'
 NAME = 'Peterson Nwoko'
-BLOG = 'Peterson Nwoko’s Blog'
-SUMMARY = 'Field notes on cloud infrastructure, Kubernetes and DevOps by Peterson Nwoko, a platform engineer and CTO in Lagos.'
+BLOG = 'Systems in Practice by Peterson Nwoko'
+SUMMARY = 'Articles on cloud infrastructure, Kubernetes and DevOps by Peterson Nwoko, a platform engineer and CTO in Lagos.'
 PROFILES = {'Medium':'https://medium.com/@petersonwoko', 'DEV':'https://dev.to/petersonwoko',
             'AWS Builder Center':'https://builder.aws.com/community/@peterson'}
 
@@ -59,7 +59,7 @@ def render(content, post=None):
     target = ROOT / path
     target.mkdir(exist_ok=True)
     (target/'index.html').write_text(f'''<!doctype html>
-<html lang="en" id="top">
+<html lang="en" id="top" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -71,16 +71,16 @@ def render(content, post=None):
 <meta property="og:type" content="{kind}">
 <meta property="og:url" content="{BASE}{path}">
 <meta property="og:image" content="{BASE}{picture}">
-<link rel="icon" href="{prefix}assets/favicon.svg">
+<link rel="icon" href="{prefix}assets/brand.png">
 <link rel="alternate" type="application/rss+xml" title="{BLOG}" href="{prefix}feed.xml">
-<script>try{{document.documentElement.dataset.theme=localStorage.getItem("reading-theme")||"auto"}}catch{{}}</script>
+<script>try{{if(localStorage.getItem("reading-theme")==="dark")document.documentElement.dataset.theme="dark"}}catch{{}}</script>
 <link rel="stylesheet" href="{prefix}styles.css">
 <script defer src="{prefix}blog.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap">
-<a class="brand" href="{prefix}"><img src="{prefix}assets/peterson.jpg" alt="" width="42" height="42">{NAME}</a>
+<a class="brand" href="{prefix}"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Peterson Nwoko</span></a>
 <nav aria-label="Main">
 <a href="{prefix}#articles">Articles</a>
 <a href="https://petersonwoko.com/">Portfolio {external}</a>
@@ -105,28 +105,22 @@ def meta(p):
 
 
 def home(posts):
-    featured = posts[0]
-    title = esc(featured['title'].split(':')[0])
     options = ''.join(f'<option>{esc(t)}</option>' for t in sorted({p['topic'] for p in posts}))
     rows = []
     for p in posts:
         rows.append(f'''<li data-topic="{esc(p['topic'])}" data-search="{esc(p['search'])}"><a class="row" href="{p['slug']}/">
-    <img src="{p['art']}" alt="" loading="lazy" width="800" height="520">
-    <div>{meta(p)}<h3>{esc(p['title'])}</h3><p>{esc(p['description'])}</p></div>{arrow}
+    <time datetime="{p['date']}">{p['day'].strftime('%d %b %Y')}</time>
+    <div><h3>{esc(p['title'])}</h3><p>{esc(p['description'])}</p></div>
+    <span class="subject"><b>{esc(p['topic'])}</b>{p['minutes']} min read</span>{arrow}
   </a></li>''')
-    render(f'''<h1 class="sr">{BLOG}</h1>
-<section aria-label="Featured article">
-<a class="feature" href="{featured['slug']}/">
-  <div>{meta(featured)}
-    <h2>{title}</h2>
-    <p>{esc(featured['description'])}</p>
-    <span class="read">Read article {arrow}</span>
+    render(f'''<div class="mast">
+  <div><h1>Systems<br>in Practice</h1>
+    <p>What I’m learning about cloud infrastructure, Kubernetes and DevOps from my desk in Lagos.</p>
   </div>
-  <div class="scene"><img src="{featured['art']}" alt="" width="800" height="520" fetchpriority="high"><span class="flag">{pin} Featured</span></div>
-</a>
-</section>
+  <div class="cover-mark" aria-hidden="true"></div>
+</div>
 <section id="articles">
-  <div class="tools"><h2>All articles <span id="count">{len(posts)}</span></h2>
+  <div class="tools"><h2>Article index <span id="count">{len(posts)}</span></h2>
     <div id="filters" hidden>
       <label>{search}<input type="search" id="query" aria-label="Search articles" placeholder="Search articles"></label>
       <select id="topic" aria-label="Filter by topic"><option value="">All topics</option>{options}</select>

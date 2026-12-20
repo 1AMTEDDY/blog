@@ -65,25 +65,6 @@ function initArchive() {
     filter();
     query.focus();
   });
-
-  const feature = document.querySelector(".feature");
-  const scene = feature.querySelector(".scene");
-  feature.addEventListener("pointermove", (e) => {
-    if (
-      e.pointerType !== "mouse" ||
-      matchMedia("(prefers-reduced-motion:reduce)").matches
-    )
-      return;
-    const box = feature.getBoundingClientRect();
-    scene.style.setProperty(
-      "--x",
-      (0.5 - (e.clientX - box.left) / box.width) * 3 + "%",
-    );
-    scene.style.setProperty(
-      "--y",
-      (0.5 - (e.clientY - box.top) / box.height) * 3 + "%",
-    );
-  });
 }
 
 function initPost() {
