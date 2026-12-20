@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <rss version="2.0">
   <channel>
-    <title>Peterson Nwoko’s Blog</title>
+    <title>Field Notes by Peterson Nwoko</title>
     <link>https://blogs.petersonwoko.com/</link>
     <description>Field notes on cloud infrastructure, Kubernetes and DevOps by Peterson Nwoko, a platform engineer and CTO in Lagos.</description>
     <language>en</language>
