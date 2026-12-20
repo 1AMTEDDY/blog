@@ -114,7 +114,7 @@ def home(posts):
     <span class="subject"><b>{esc(p['topic'])}</b>{p['minutes']} min read</span>{arrow}
   </a></li>''')
     render(f'''<div class="mast">
-  <div><h1>Systems<br><em>in Practice</em></h1>
+  <div><h1>Systems<br>in Practice</h1>
     <p>What I’m learning about cloud infrastructure, Kubernetes and DevOps from my desk in Lagos.</p>
   </div>
   <div class="cover-mark" aria-hidden="true"></div>
